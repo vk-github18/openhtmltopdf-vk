@@ -21,6 +21,7 @@ import java.util.logging.Level;
 
 public class PdfContentStreamAdapter {
     private final PDPageContentStream cs;
+    private boolean inText;
 
 
     public static class PdfException extends RuntimeException {
@@ -34,6 +35,9 @@ public class PdfContentStreamAdapter {
     private void logAndThrow(String method, IOException e) {
         XRLog.log(Level.WARNING, LogMessageId.LogMessageId1Param.EXCEPTION_PDF_IN_WRITING_METHOD, method, e);
         throw new PdfException(method, e);
+    }
+    private void logAndContinue(String method, IOException e) {
+        XRLog.log(Level.WARNING, LogMessageId.LogMessageId1Param.EXCEPTION_PDF_IN_WRITING_METHOD, method, e);
     }
 
     public PdfContentStreamAdapter(PDPageContentStream cs) {
@@ -246,6 +250,7 @@ public class PdfContentStreamAdapter {
     public void beginText() {
         try {
             cs.beginText();
+            inText = true;
         } catch (IOException e) {
             logAndThrow("beginText", e);
         }
@@ -254,6 +259,7 @@ public class PdfContentStreamAdapter {
     public void endText() {
         try {
             cs.endText();
+            inText = false;
         } catch (IOException e) {
             logAndThrow("endText", e);
         }
@@ -289,6 +295,13 @@ public class PdfContentStreamAdapter {
         try {
             cs.showText(s);
         } catch (IOException e) {
+            try {
+                if (inText) {
+                    cs.endText();
+                }
+            } catch(IOException e1) {
+                logAndContinue("drawString/endText", e1);
+            }
             logAndThrow("drawString", e);
         }
     }
