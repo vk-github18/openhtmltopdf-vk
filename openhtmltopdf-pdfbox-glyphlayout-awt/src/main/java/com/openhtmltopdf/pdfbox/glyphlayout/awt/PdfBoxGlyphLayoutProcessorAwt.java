@@ -12,7 +12,7 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
 
 
-    public PdfBoxGlyphLayoutProcessorAwt(PdfBoxGlyphLayoutProcessorAwt.GlyphLayoutProcessorOptions options) {
+    public PdfBoxGlyphLayoutProcessorAwt(Options options) {
         super(options);
     }
 

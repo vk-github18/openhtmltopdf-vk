@@ -42,7 +42,7 @@ public class PdfBoxGlyphLayoutExampleBidi {
 
         try (PDDocument doc = new PDDocument();
              OutputStream outputStream = Files.newOutputStream(out)) {
-            PdfBoxGlyphLayoutProcessorAwt.GlyphLayoutProcessorOptions options = new PdfBoxGlyphLayoutProcessorAwt.GlyphLayoutProcessorOptions();
+            PdfBoxGlyphLayoutProcessorAwt.Options options = new PdfBoxGlyphLayoutProcessorAwt.Options();
             options.useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
