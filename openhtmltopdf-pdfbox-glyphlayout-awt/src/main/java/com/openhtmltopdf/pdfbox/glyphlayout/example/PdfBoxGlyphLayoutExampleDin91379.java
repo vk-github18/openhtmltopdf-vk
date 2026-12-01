@@ -46,7 +46,8 @@ public class PdfBoxGlyphLayoutExampleDin91379 {
             options.useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
-            PDFont arimo = glyphLayoutProcessor.loadFont(doc, this.getClass().getResourceAsStream("/fonts/arimo/Arimo-Regular.ttf"));
+            PDFont notoSans = glyphLayoutProcessor.loadFont(doc, this.getClass().getResourceAsStream("/fonts/noto/NotoSans-Regular.ttf"));
+            PDFont notoSansMath = glyphLayoutProcessor.loadFont(doc, this.getClass().getResourceAsStream("/fonts/noto/NotoSansMath-Regular.ttf"));
 
             // Load example HTML from resources
             InputStream is = PdfBoxGlyphLayoutExampleDin91379.class.getResourceAsStream(exampleHtmlPath);
@@ -60,7 +61,8 @@ public class PdfBoxGlyphLayoutExampleDin91379 {
             }
             builder.toStream(outputStream)
                     .usePDDocument(doc)
-                    .useFont(new PDFontSupplier(arimo), "Arimo")
+                    .useFont(new PDFontSupplier(notoSans), "Noto Sans")
+                    .useFont(new PDFontSupplier(notoSansMath), "Noto Sans Math")
                     .withHtmlContent(html, "")
                     .run();
         }
