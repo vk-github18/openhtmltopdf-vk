@@ -40,10 +40,9 @@ public class PdfBoxGlyphLayoutExampleDin91379 {
                 useGlyphLayoutProcessor ? "GlyphLayout" : "No_GlyphLayout"));
 
         try (PDDocument doc = new PDDocument();
-             OutputStream outputStream = Files.newOutputStream(out)) {
-            PdfBoxGlyphLayoutProcessorAwt.Options options = new PdfBoxGlyphLayoutProcessorAwt.Options();
-
-            options.useActualText();
+                OutputStream outputStream = Files.newOutputStream(out)) {
+            PdfBoxGlyphLayoutProcessorAwt.Options options =
+                    new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
             PDFont notoSans = glyphLayoutProcessor.loadFont(doc, this.getClass().getResourceAsStream("/fonts/noto/NotoSans-Regular.ttf"));
@@ -51,7 +50,7 @@ public class PdfBoxGlyphLayoutExampleDin91379 {
 
             // Load example HTML from resources
             InputStream is = PdfBoxGlyphLayoutExampleDin91379.class.getResourceAsStream(exampleHtmlPath);
-            Objects.requireNonNull(is, "Could not find Html resource");
+            Objects.requireNonNull(is, "Could not find Html resource " + exampleHtmlPath);
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
             String html = br.lines().collect(Collectors.joining("\n"));
 

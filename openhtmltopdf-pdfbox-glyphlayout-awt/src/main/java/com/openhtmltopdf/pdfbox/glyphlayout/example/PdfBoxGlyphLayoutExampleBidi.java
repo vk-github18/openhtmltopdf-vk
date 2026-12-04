@@ -42,8 +42,8 @@ public class PdfBoxGlyphLayoutExampleBidi {
 
         try (PDDocument doc = new PDDocument();
              OutputStream outputStream = Files.newOutputStream(out)) {
-            PdfBoxGlyphLayoutProcessorAwt.Options options = new PdfBoxGlyphLayoutProcessorAwt.Options();
-            options.useActualText();
+            PdfBoxGlyphLayoutProcessorAwt.Options options =
+                    new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
             PDFont arabic = glyphLayoutProcessor.loadFont(doc, this.getClass().getResourceAsStream("/fonts/noto/NotoSansArabic-Regular.ttf"));
@@ -51,7 +51,7 @@ public class PdfBoxGlyphLayoutExampleBidi {
 
             // Load example HTML from resources
             InputStream is = PdfBoxGlyphLayoutExampleBidi.class.getResourceAsStream(exampleHtmlPath);
-            Objects.requireNonNull(is, "Could not find Html resource");
+            Objects.requireNonNull(is, "Could not find Html resource " + exampleHtmlPath);
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
             String html = br.lines().collect(Collectors.joining("\n"));
 
@@ -59,8 +59,8 @@ public class PdfBoxGlyphLayoutExampleBidi {
             builder.useGlyphLayoutProcessor(glyphLayoutProcessor)
                     .toStream(outputStream)
                     .usePDDocument(doc)
-                    .useFont(new PDFontSupplier(arimo), "Arimo")
                     .useFont(new PDFontSupplier(arabic), "Noto Sans Arabic")
+                    .useFont(new PDFontSupplier(arimo), "Arimo")
                     .withHtmlContent(html, "")
                     .run();
         }
