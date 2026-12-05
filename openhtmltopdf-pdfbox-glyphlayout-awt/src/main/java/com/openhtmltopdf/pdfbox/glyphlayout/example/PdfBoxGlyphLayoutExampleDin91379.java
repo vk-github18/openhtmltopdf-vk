@@ -49,10 +49,7 @@ public class PdfBoxGlyphLayoutExampleDin91379 {
             PDFont notoSansMath = glyphLayoutProcessor.loadFont(doc, this.getClass().getResourceAsStream("/fonts/noto/NotoSansMath-Regular.ttf"));
 
             // Load example HTML from resources
-            InputStream is = PdfBoxGlyphLayoutExampleDin91379.class.getResourceAsStream(exampleHtmlPath);
-            Objects.requireNonNull(is, "Could not find Html resource " + exampleHtmlPath);
-            BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
-            String html = br.lines().collect(Collectors.joining("\n"));
+            String html = getHtml(exampleHtmlPath);
 
             PdfRendererBuilder builder = new PdfRendererBuilder();
             if (useGlyphLayoutProcessor) {
@@ -64,6 +61,14 @@ public class PdfBoxGlyphLayoutExampleDin91379 {
                     .useFont(new PDFontSupplier(notoSansMath), "Noto Sans Math")
                     .withHtmlContent(html, "")
                     .run();
+        }
+    }
+
+    private static String getHtml(String exampleHtmlPath) throws IOException {
+        try (InputStream is = PdfBoxGlyphLayoutExampleDin91379.class.getResourceAsStream(exampleHtmlPath)) {
+            Objects.requireNonNull(is, "Could not find Html resource " + exampleHtmlPath);
+            BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
+            return br.lines().collect(Collectors.joining("\n"));
         }
     }
 }
