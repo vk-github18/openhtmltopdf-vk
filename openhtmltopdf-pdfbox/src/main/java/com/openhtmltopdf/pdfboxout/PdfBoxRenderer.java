@@ -549,16 +549,26 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
         }
     }
 
+
+
     private PDPageContentStream initPage(
             PDDocument doc, float w, float h, int mainPageIndex, int shadowPageIndex) throws IOException {
 
         PDPage page = _pageSupplier.requestPage(doc, w, h, mainPageIndex, shadowPageIndex);
 
-        PDPageContentStream cs = new PDPageContentStream(doc, page, AppendMode.APPEND, !_testMode);
-        cs.setGlyphLayoutProcessor(_glyphLayoutProcessor);
+        PDPageContentStream cs = createPDPageContentStream(doc, page, AppendMode.APPEND, !_testMode, _glyphLayoutProcessor);
 
         _outputDevice.initializePage(cs, page, h);
         
+        return cs;
+    }
+
+    private PDPageContentStream createPDPageContentStream(PDDocument document, PDPage sourcePage, AppendMode appendContent,
+                                                          boolean compress, GlyphLayoutProcessorInterface glyphLayoutProcessor) throws IOException {
+        PDPageContentStream cs = new PDPageContentStream(document, sourcePage, appendContent, compress);
+        if (glyphLayoutProcessor != null) {
+            cs.setGlyphLayoutProcessor(glyphLayoutProcessor);
+        }
         return cs;
     }
 
@@ -670,10 +680,7 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
             PDPage shadowPdPage = 
                 _pageSupplier.requestPage(doc, shadowWidth, shadowHeight, mainPageIndex, i);
 
-            try (PDPageContentStream shadowCs = new PDPageContentStream(doc, shadowPdPage, AppendMode.APPEND, !_testMode)) {
-                if (_glyphLayoutProcessor != null) {
-                    shadowCs.setGlyphLayoutProcessor(_glyphLayoutProcessor);
-                }
+            try (PDPageContentStream shadowCs = createPDPageContentStream(doc, shadowPdPage, AppendMode.APPEND, !_testMode, _glyphLayoutProcessor)) {
                 _outputDevice.initializePage(shadowCs, shadowPdPage, shadowHeight);
                 c.setShadowPageNumber(i);
 
