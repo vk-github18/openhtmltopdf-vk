@@ -28,6 +28,8 @@ public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
     /**
      * Load the PDType0Font
      * can be overridden by subclasses
+     * <p>
+     * vertical is not supported by AWT
      */
     @Override
     protected PDType0Font loadPDType0Font(PDDocument pdDocument, byte[] fontBytes,
