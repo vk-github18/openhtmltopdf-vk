@@ -123,7 +123,17 @@ public class PdfBoxGlyphLayoutTest {
         String arabicLigature = "\u0644\u0627"; // "لا" (lam + alef ligature)
 
         testWidth(arabicLigature, "/fonts/noto/NotoSansArabic-Regular.ttf", "Noto Sans Arabic",
-            false, "Width should differ when glyph layout processing is enabled for shaped Arabic text");
+                false, "Width should differ when glyph layout processing is enabled for shaped Arabic text");
+
+    }
+
+    @Test
+    public void widthForLamAlef() throws Exception {
+        String arabicLigature = "\u0644\u0627"; // "لا" (lam + alef ligature)
+
+        int expected = 14;
+        testKnownWidthWithProcessor(arabicLigature, "/fonts/noto/NotoSansArabic-Regular.ttf", "Noto Sans Arabic",
+                expected, "Width for lam alef ligature should be " + expected);
 
     }
 
@@ -133,6 +143,14 @@ public class PdfBoxGlyphLayoutTest {
 
         testWidth(arabicText, "/fonts/noto/NotoSansArabic-Regular.ttf", "Noto Sans Arabic",
                 false, "Arabic word width should differ when glyph shaping is active");
+    }
+
+    @Test
+    public void widthForArabicText() throws Exception {
+        String arabicText =  "نحن الآن في شهر رمضان 1447 هجري";
+        int expected = 362;
+        testKnownWidthWithProcessor(arabicText, "/fonts/noto/NotoSansArabic-Regular.ttf", "Noto Sans Arabic",
+                expected, "Width of arabic text should be " + expected);
     }
 
     @Test
