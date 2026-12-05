@@ -38,7 +38,7 @@ public class PdfBoxGlyphLayoutTest {
      */
     @Test
     public void testComplexTextRendersAcrossShadowPages() throws Exception {
-        String exampleHtmlPath = "/html/GlyphLayoutExampleDin91379.html";
+        String exampleHtmlPath = "/html/GlyphLayoutExampleDin91379Arimo.html";
 
         Path outputDir = Paths.get(OUTPUT_DIR_NAME);
         Files.createDirectories(outputDir);

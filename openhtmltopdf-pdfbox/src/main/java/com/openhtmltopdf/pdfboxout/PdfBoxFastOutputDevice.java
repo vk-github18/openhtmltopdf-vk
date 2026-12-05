@@ -563,8 +563,6 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
             }
         }
 
-        System.err.println("PdfBoxFastOutputDevice::drawStringFast vor beginText "+s);
-        new RuntimeException("DEBUG vor beginText").printStackTrace();
         _cp.beginText();
         
         _cp.setFont(desc.getFont(), fontSize);
