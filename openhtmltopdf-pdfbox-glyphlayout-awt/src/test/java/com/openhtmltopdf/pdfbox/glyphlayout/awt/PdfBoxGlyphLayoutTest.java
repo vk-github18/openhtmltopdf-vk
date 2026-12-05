@@ -9,6 +9,7 @@ import com.openhtmltopdf.pdfboxout.PdfBoxFSFont;
 import com.openhtmltopdf.pdfboxout.PdfBoxFontResolver;
 import com.openhtmltopdf.pdfboxout.PdfBoxTextRenderer;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.junit.Assert;
@@ -76,41 +77,37 @@ public class PdfBoxGlyphLayoutTest {
 
     protected void testWidth(String text, String fontResource, String fontName, boolean shouldEqual, String assertionMessage) throws IOException, FontFormatException {
 
-        try (PDDocument doc = new PDDocument()) {
-            PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt();
+        int widthNoProcessor = computeWidth(text, fontResource, fontName, false);
+        int widthWithProcessor = computeWidth(text, fontResource, fontName, true);
 
-            try (InputStream in1 = getClass().getResourceAsStream(fontResource);
-                 InputStream in2 = getClass().getResourceAsStream(fontResource)) {
-                Assert.assertNotNull(fontResource + " missing (1)", in1);
-                Assert.assertNotNull(fontResource + " missing (2)", in2);
+        if (shouldEqual) {
+            Assert.assertEquals(assertionMessage, widthNoProcessor, widthWithProcessor);
+        } else {
+            Assert.assertNotEquals(assertionMessage, widthNoProcessor, widthWithProcessor);
+        }
+    }
 
-                PDType0Font fontNoProcessor =   PDType0Font.load(doc, in1);
-                PDType0Font fontWithProcessor = glyphLayoutProcessor.loadFont(doc, in2);
+    protected int computeWidth(String text, String fontResource, String fontName,
+                           boolean useGlyphLayoutProcessor) throws IOException, FontFormatException {
 
-                PdfBoxFSFont fsFontNoProcessor = new PdfBoxFSFont(
-                        Collections.singletonList(new PdfBoxFontResolver.FontDescription(
-                                doc, () -> fontNoProcessor, IdentValue.NORMAL, 400,
-                                fontName, false, false,
-                                FSNoOpCacheStore.INSTANCE)), 24f);
+        try (PDDocument doc = new PDDocument();
+                InputStream in = getClass().getResourceAsStream(fontResource);) {
+            Assert.assertNotNull(fontResource + " missing", in);
 
-                PdfBoxFSFont fsFontWithProcessor = new PdfBoxFSFont(
-                        Collections.singletonList(new PdfBoxFontResolver.FontDescription(
-                                doc, () -> fontWithProcessor, IdentValue.NORMAL, 400,
-                                fontName, false, false,
-                                FSNoOpCacheStore.INSTANCE)), 24f);
+            PDType0Font font =  useGlyphLayoutProcessor ?
+                    PDType0Font.load(doc, in) :
+                    new PdfBoxGlyphLayoutProcessorAwt().loadFont(doc, in);
 
-                PdfBoxTextRenderer renderer = new PdfBoxTextRenderer();
-                renderer.setup(new FontContext() {}, null);
+            PdfBoxFSFont fsFont = new PdfBoxFSFont(
+                    Collections.singletonList(new PdfBoxFontResolver.FontDescription(
+                            doc, () -> font, IdentValue.NORMAL, 400,
+                            fontName, false, false,
+                            FSNoOpCacheStore.INSTANCE)), 24f);
 
-                int widthNoProcessor = renderer.getWidth(new FontContext() {}, fsFontNoProcessor, text);
-                int widthWithProcessor = renderer.getWidth(new FontContext() {}, fsFontWithProcessor, text);
+            PdfBoxTextRenderer renderer = new PdfBoxTextRenderer();
+            renderer.setup(new FontContext() {}, null);
 
-                if( shouldEqual) {
-                    Assert.assertEquals(assertionMessage, widthNoProcessor, widthWithProcessor);
-                } else {
-                    Assert.assertNotEquals(assertionMessage, widthNoProcessor, widthWithProcessor);
-                }
-            }
+            return renderer.getWidth(new FontContext() {}, fsFont, text);
         }
     }
 

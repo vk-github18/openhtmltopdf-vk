@@ -11,9 +11,9 @@ import java.util.Objects;
  * Font with correct computation of getStringWith with PdfBoxGlyphLayoutProcessor
  */
 public class PdfBoxGlyphLayoutType0Font extends PDType0Font {
-    private final GlyphLayoutProcessorInterface glyphLayoutProcessor;
+    protected final GlyphLayoutProcessorInterface glyphLayoutProcessor;
 
-    public PdfBoxGlyphLayoutType0Font(GlyphLayoutProcessorInterface glyphLayoutProcessor, PDDocument doc, byte[] fontBytes, boolean embedSubset, boolean vertical) throws IOException {
+    protected PdfBoxGlyphLayoutType0Font(GlyphLayoutProcessorInterface glyphLayoutProcessor, PDDocument doc, byte[] fontBytes, boolean embedSubset, boolean vertical) throws IOException {
         // XXX Alternative call:  super(doc, (new TTFParser()).parse(new RandomAccessReadBuffer(fontBytes)), embedSubset, true, vertical);
         super(doc, fontBytes,  embedSubset, vertical);
         Objects.requireNonNull(glyphLayoutProcessor, "LayoutProcessor has to be not null");
