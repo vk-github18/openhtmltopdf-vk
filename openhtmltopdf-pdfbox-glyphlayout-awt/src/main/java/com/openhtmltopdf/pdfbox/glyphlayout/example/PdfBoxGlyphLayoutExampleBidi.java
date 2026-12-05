@@ -20,7 +20,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Example for PDFBox GlyphLayoutProcessor for correct glyph layout
+ * Example for PdfBoxGlyphLayoutProcessorAwt for correct glyph layout
  *
  * @author Volker Kunert
  */

@@ -9,7 +9,6 @@ import com.openhtmltopdf.pdfboxout.PdfBoxFSFont;
 import com.openhtmltopdf.pdfboxout.PdfBoxFontResolver;
 import com.openhtmltopdf.pdfboxout.PdfBoxTextRenderer;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
-import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.junit.Assert;
@@ -29,7 +28,9 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Tests created with support from GitHub Copilot
+ * Tests for PdfBoxGlyphLayoutProcessorAwt
+ * <p>
+ * created with support from GitHub Copilot
  */
 public class PdfBoxGlyphLayoutTest {
     public static final String OUTPUT_DIR_NAME = "target/glyphlayout-test";
