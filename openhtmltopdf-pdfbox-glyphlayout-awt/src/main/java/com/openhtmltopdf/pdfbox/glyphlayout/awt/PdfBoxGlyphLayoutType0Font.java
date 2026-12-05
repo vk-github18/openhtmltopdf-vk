@@ -22,6 +22,6 @@ public class PdfBoxGlyphLayoutType0Font extends PDType0Font {
 
     @Override
     public float getStringWidth(String text) throws IOException {
-        return glyphLayoutProcessor.getStringWidth((PDType0Font) this, 1.0f, text) / getFontMatrix().getScaleX();
+        return glyphLayoutProcessor.getStringWidth(this, (float)(1.0  / getFontMatrix().getScaleX()), text);
     }
 }
