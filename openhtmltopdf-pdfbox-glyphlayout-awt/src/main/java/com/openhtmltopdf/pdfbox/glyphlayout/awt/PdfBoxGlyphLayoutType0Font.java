@@ -14,16 +14,18 @@ import java.util.Objects;
  */
 public class PdfBoxGlyphLayoutType0Font extends PDType0Font {
     protected final GlyphLayoutProcessorInterface glyphLayoutProcessor;
+    private final float scale;
 
     protected PdfBoxGlyphLayoutType0Font(GlyphLayoutProcessorInterface glyphLayoutProcessor, PDDocument doc, byte[] fontBytes, boolean embedSubset, boolean vertical) throws IOException {
         // XXX Alternative call:  super(doc, (new TTFParser()).parse(new RandomAccessReadBuffer(fontBytes)), embedSubset, true, vertical);
         super(doc, fontBytes,  embedSubset, vertical);
         Objects.requireNonNull(glyphLayoutProcessor, "LayoutProcessor has to be not null");
         this.glyphLayoutProcessor = glyphLayoutProcessor;
+        scale = (float)(1.0  / getFontMatrix().getScaleX());
     }
 
     @Override
     public float getStringWidth(String text) throws IOException {
-        return glyphLayoutProcessor.getStringWidth(this, (float)(1.0  / getFontMatrix().getScaleX()), text);
+        return glyphLayoutProcessor.getStringWidth(this, scale, text);
     }
 }
