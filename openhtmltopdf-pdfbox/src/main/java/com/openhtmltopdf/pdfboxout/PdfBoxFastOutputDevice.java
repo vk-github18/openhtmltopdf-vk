@@ -473,7 +473,6 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         }
         catch (Exception e) {
             // Fallthrough, we'll have to process the string into font runs.
-            e.printStackTrace();
         }
         
         List<FontRun> fontRuns = PdfBoxTextRenderer.divideIntoFontRuns(_font, effectiveString, _reorderer);
