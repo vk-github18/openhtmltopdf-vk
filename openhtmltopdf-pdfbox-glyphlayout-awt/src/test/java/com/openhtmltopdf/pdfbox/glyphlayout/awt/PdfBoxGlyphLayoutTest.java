@@ -100,8 +100,9 @@ public class PdfBoxGlyphLayoutTest {
             Assert.assertNotNull(fontResource + " missing", in);
 
             PDType0Font font =  useGlyphLayoutProcessor ?
-                    PDType0Font.load(doc, in) :
-                    new PdfBoxGlyphLayoutProcessorAwt().loadFont(doc, in);
+                    new PdfBoxGlyphLayoutProcessorAwt().loadFont(doc, in) :
+                    PDType0Font.load(doc, in);
+
 
             PdfBoxFSFont fsFont = new PdfBoxFSFont(
                     Collections.singletonList(new PdfBoxFontResolver.FontDescription(
