@@ -75,7 +75,7 @@ public class PdfBoxGlyphLayoutTest {
         }
     }
 
-    protected void testWidth(String text, String fontResource, String fontName, boolean shouldEqual, String assertionMessage) throws IOException, FontFormatException {
+    private void testWidth(String text, String fontResource, String fontName, boolean shouldEqual, String assertionMessage) throws IOException, FontFormatException {
 
         int widthNoProcessor = computeWidth(text, fontResource, fontName, false);
         int widthWithProcessor = computeWidth(text, fontResource, fontName, true);
@@ -87,7 +87,12 @@ public class PdfBoxGlyphLayoutTest {
         }
     }
 
-    protected int computeWidth(String text, String fontResource, String fontName,
+    private void testKnownWidthWithProcessor(String text, String fontResource, String fontName, int expected, String assertionMessage) throws IOException, FontFormatException {
+        int widthWithProcessor = computeWidth(text, fontResource, fontName, true);
+        Assert.assertEquals(assertionMessage, expected, widthWithProcessor);
+    }
+
+    private int computeWidth(String text, String fontResource, String fontName,
                            boolean useGlyphLayoutProcessor) throws IOException, FontFormatException {
 
         try (PDDocument doc = new PDDocument();
@@ -132,6 +137,13 @@ public class PdfBoxGlyphLayoutTest {
     public void getWidthEqualsForLetterA() throws Exception {
         testWidth("A", "/fonts/arimo/Arimo-Regular.ttf", "Arimo",
                 true, "Width should be equal when glyph layout processing is enabled for the letter A");
+    }
+
+    @Test
+    public void widthForLetterA() throws Exception {
+        int expected = 16;
+        testKnownWidthWithProcessor("A", "/fonts/arimo/Arimo-Regular.ttf", "Arimo",
+                expected, "Width for the letter A should be " + expected);
     }
 
     @Test
