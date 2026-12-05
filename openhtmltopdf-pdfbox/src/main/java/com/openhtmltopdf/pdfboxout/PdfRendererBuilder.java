@@ -22,6 +22,7 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.logging.Level;
 
 @SuppressWarnings({"UnusedReturnValue", "unused"}) // Return values are used by clients
@@ -173,18 +174,22 @@ public class PdfRendererBuilder extends BaseRendererBuilder<PdfRendererBuilder, 
 
     /**
      * Supply a PDFBox glyph layout processor to be used when rendering text.
+     * Only available with module glyphlayout-awt
      *
      * <p>Example:
      * <pre>
-     *   import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
+     *   Build:  mvn clean install -P glyphlayout-awt
+     *
+     *   import com.openhtmltopdf.pdfbox.glyphlayout.awt.PDFBoxGlyphLayoutProcessorAwt;
      *   ...
-     *   builder.useGlyphLayoutProcessor(new GlyphLayoutProcessorAwt());
+     *   builder.useGlyphLayoutProcessor(new PDFBoxGlyphLayoutProcessorAwt());
      * </pre>
      *
-     * @param glyphLayoutProcessor glyph layout processor for complex glyph layout
+     * @param glyphLayoutProcessor glyph layout processor for complex glyph layout, must be not null
      * @return this builder for fluent chaining
      */
     public PdfRendererBuilder useGlyphLayoutProcessor(GlyphLayoutProcessorInterface glyphLayoutProcessor) {
+        Objects.requireNonNull(glyphLayoutProcessor, "glyphLayoutProcessor must be not null!");
         state._glyphLayoutProcessor = glyphLayoutProcessor;
         return this;
     }
