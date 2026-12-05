@@ -473,8 +473,6 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         }
         catch (Exception e) {
             // Fallthrough, we'll have to process the string into font runs.
-
-            System.err.println("drawSTring 477: Error drawing string: " + effectiveString);
             e.printStackTrace();
         }
         
@@ -578,11 +576,9 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         } else if (kerning != null) {
             _cp.drawStringWithPositioning(makeKerningArray(s, kerning));
         } else {
-            System.err.println("PdfBoxFastOutputDevice::drawStringFast vor drawString "+s);
             _cp.drawString(s);
         }
 
-        System.err.println("PdfBoxFastOutputDevice::drawStringFast vor endText "+s);
         _cp.endText();
 
         if (resetMode) {
