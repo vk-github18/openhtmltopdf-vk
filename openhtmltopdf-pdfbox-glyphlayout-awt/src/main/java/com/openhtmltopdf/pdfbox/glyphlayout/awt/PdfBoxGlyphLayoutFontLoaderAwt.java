@@ -11,17 +11,19 @@ import java.io.IOException;
  * <p>
  * Returns instances of PdfBoxGlyphLayoutType0Font for correct
  * computation of getStringWidth().
+ * <p>
+ * Instances of this class are created by PdfBoxGlyphLayoutProcessorAwt
  */
 public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
 
-    public final PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor;
+    protected final PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor;
 
     /**
      * Create a PdfBoxGlyphLayoutFontLoaderAwt
      *
      * @param glyphLayoutProcessor glyph layout processor to be used
      */
-    public PdfBoxGlyphLayoutFontLoaderAwt(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor) {
+    protected PdfBoxGlyphLayoutFontLoaderAwt(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor) {
         this.glyphLayoutProcessor = glyphLayoutProcessor;
     }
 
@@ -30,13 +32,18 @@ public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
      * can be overridden by subclasses
      * <p>
      * vertical is not supported by AWT
+     *
+     * @param pdDocument document
+     * @param fontBytes  byte array of font
+     * @param embedSubset font will be subsetted if true
+     * @return new PdfBoxGlyphLayoutType0Font for correct computation of string width
+     * @throws IOException if an I/O error occurs
      */
     @Override
     protected PDType0Font loadPDType0Font(PDDocument pdDocument, byte[] fontBytes,
-                                          boolean embedSubset)
-            throws IOException {
+                                          boolean embedSubset) throws IOException {
 
         return new PdfBoxGlyphLayoutType0Font(glyphLayoutProcessor, pdDocument, fontBytes,
-                embedSubset, false);
+                embedSubset);
     }
 }

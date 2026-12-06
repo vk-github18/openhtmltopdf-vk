@@ -14,14 +14,24 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
  */
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
 
-
+    /**
+     * Create a new PdfBoxGlyphLayoutProcessorAwt
+     * @param options options for the processor, see {@link org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor.Options}
+     */
     public PdfBoxGlyphLayoutProcessorAwt(Options options) {
         super(options);
     }
 
+    /**
+     * Create a new PdfBoxGlyphLayoutProcessorAwt
+     */
     public PdfBoxGlyphLayoutProcessorAwt() {
     }
 
+    /**
+     * Create a new instance of a subclass of GlyphLayoutFontLoaderAwt to load the fonts
+     * @return new PdfBoxGlyphLayoutFontLoaderAwt
+     */
     @Override
     protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
         return new PdfBoxGlyphLayoutFontLoaderAwt(this);

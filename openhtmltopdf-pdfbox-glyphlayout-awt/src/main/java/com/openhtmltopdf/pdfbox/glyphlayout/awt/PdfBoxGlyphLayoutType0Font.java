@@ -14,21 +14,36 @@ import java.util.Objects;
  */
 public class PdfBoxGlyphLayoutType0Font extends PDType0Font {
     protected final GlyphLayoutProcessorInterface glyphLayoutProcessor;
-    private final float scale;
+    private final float textSpaceToCharacterSpaceFactor;
 
-    protected PdfBoxGlyphLayoutType0Font(GlyphLayoutProcessorInterface glyphLayoutProcessor, PDDocument doc, byte[] fontBytes, boolean embedSubset, boolean vertical) throws IOException {
-        // XXX Alternative call:  super(doc, (new TTFParser()).parse(new RandomAccessReadBuffer(fontBytes)), embedSubset, true, vertical);
-        super(doc, fontBytes,  embedSubset, vertical);
+    /**
+     * Constructs a PdfBoxGlyphLayoutType0Font
+     * @param glyphLayoutProcessor Glyph layout processor
+     * @param doc document
+     * @param fontBytes byte array of font
+     * @param embedSubset font will be subset if true
+     * @throws IOException if an I/O error occurs
+     *
+     * Vertical fonts are not supported, because they are not supported by AWT
+     */
+    protected PdfBoxGlyphLayoutType0Font(GlyphLayoutProcessorInterface glyphLayoutProcessor, PDDocument doc, byte[] fontBytes, boolean embedSubset) throws IOException {
+        super(doc, fontBytes,  embedSubset, false);
         Objects.requireNonNull(glyphLayoutProcessor, "LayoutProcessor has to be not null");
         this.glyphLayoutProcessor = glyphLayoutProcessor;
-        scale = (float)(1.0  / getFontMatrix().getScaleX());
+        textSpaceToCharacterSpaceFactor = (float)(1.0  / getFontMatrix().getScaleX());
     }
 
+    /**
+     * Returns the width of a text set in this font with {@link PdfBoxGlyphLayoutProcessorAwt}
+     * @param text text to be set
+     * @return width in character space
+     * @throws IOException if an I/O error occurs
+     */
     @Override
     public float getStringWidth(String text) throws IOException {
         if (text == null || text.isEmpty()) {
             return 0.0f;
         }
-        return glyphLayoutProcessor.getStringWidth(this, scale, text);
+        return glyphLayoutProcessor.getStringWidth(this, textSpaceToCharacterSpaceFactor, text);
     }
 }
