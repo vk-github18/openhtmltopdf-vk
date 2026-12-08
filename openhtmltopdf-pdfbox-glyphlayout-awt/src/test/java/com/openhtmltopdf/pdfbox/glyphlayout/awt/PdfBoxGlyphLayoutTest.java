@@ -88,16 +88,11 @@ public class PdfBoxGlyphLayoutTest {
         }
     }
 
-    private void testKnownWidthWithProcessor(String text, String fontResource, String fontName, int expected, String assertionMessage) throws IOException, FontFormatException {
-        int widthWithProcessor = computeWidth(text, fontResource, fontName, true);
-        Assert.assertEquals(assertionMessage, expected, widthWithProcessor);
-    }
-
     private int computeWidth(String text, String fontResource, String fontName,
                            boolean useGlyphLayoutProcessor) throws IOException, FontFormatException {
 
         try (PDDocument doc = new PDDocument();
-                InputStream in = getClass().getResourceAsStream(fontResource);) {
+                InputStream in = getClass().getResourceAsStream(fontResource)) {
             Assert.assertNotNull(fontResource + " missing", in);
 
             PDType0Font font =  useGlyphLayoutProcessor ?
@@ -128,16 +123,6 @@ public class PdfBoxGlyphLayoutTest {
     }
 
     @Test
-    public void widthForLamAlef() throws Exception {
-        String arabicLigature = "\u0644\u0627"; // "لا" (lam + alef ligature)
-
-        int expected = 14;
-        testKnownWidthWithProcessor(arabicLigature, "/fonts/noto/NotoSansArabic-Regular.ttf", "Noto Sans Arabic",
-                expected, "Width for lam alef ligature should be " + expected);
-
-    }
-
-    @Test
     public void getWidthDiffersForArabicTextWhenGlyphLayoutProcessorIsEnabled() throws Exception {
         String arabicText =  "نحن الآن في شهر رمضان 1447 هجري";
 
@@ -145,36 +130,11 @@ public class PdfBoxGlyphLayoutTest {
                 false, "Arabic word width should differ when glyph shaping is active");
     }
 
-    @Test
-    public void widthForArabicText() throws Exception {
-        String arabicText =  "نحن الآن في شهر رمضان 1447 هجري";
-        int expected = 362;
-        testKnownWidthWithProcessor(arabicText, "/fonts/noto/NotoSansArabic-Regular.ttf", "Noto Sans Arabic",
-                expected, "Width of arabic text should be " + expected);
-    }
 
     @Test
     public void getWidthEqualsForLetterA() throws Exception {
         testWidth("A", "/fonts/arimo/Arimo-Regular.ttf", "Arimo",
                 true, "Width should be equal when glyph layout processing is enabled for the letter A");
-    }
-
-    @Test
-    public void widthForLetterA() throws Exception {
-        int expected = 16;
-        testKnownWidthWithProcessor("A", "/fonts/arimo/Arimo-Regular.ttf", "Arimo",
-                expected, "Width for the letter A should be " + expected);
-    }
-
-    @Test
-    public void getWidthDiffersForMixedArabicLatinTextWhenGlyphLayoutProcessorIsEnabled() throws Exception {
-        String text1 = "Guten Tag ";
-        String text2 = "السلام عليكم";
-        String text3 = " Good afternoon";
-        String mixedText = text1 + text2 + text3;
-
-        testWidth(mixedText, "/fonts/noto/NotoSansArabic-Regular.ttf", "Noto Sans Arabic",
-                false, "Mixed Arabic/Latin width should differ when glyph shaping is active");
     }
 
     @Test

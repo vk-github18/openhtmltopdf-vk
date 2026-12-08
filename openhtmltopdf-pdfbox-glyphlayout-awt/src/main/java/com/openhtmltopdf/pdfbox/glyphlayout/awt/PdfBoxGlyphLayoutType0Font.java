@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.util.Objects;
 
 /**
- * Font with correct computation of getStringWith
+ * Font with correct computation of getStringWidth
  * <p>
  * Instances are created by {@link PdfBoxGlyphLayoutProcessorAwt}
  */

@@ -11,6 +11,9 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
  * <p>
  * If GlyphLayoutProcessorAwt is used instead, getStringWidth will be computed with
  * the standard method and return wrong values in all cases where advanced layout changes the width.
+ * <p>
+ * Use the processor only in one thread.
+ * The processor can be reused for a document using the same fonts in the same thread.
  */
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
 

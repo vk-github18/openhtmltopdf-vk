@@ -180,9 +180,9 @@ public class PdfRendererBuilder extends BaseRendererBuilder<PdfRendererBuilder, 
      * <pre>
      *   Build:  mvn clean install -P glyphlayout-awt
      *
-     *   import com.openhtmltopdf.pdfbox.glyphlayout.awt.PDFBoxGlyphLayoutProcessorAwt;
+     *   import com.openhtmltopdf.pdfbox.glyphlayout.awt.PdfBoxGlyphLayoutProcessorAwt;
      *   ...
-     *   builder.useGlyphLayoutProcessor(new PDFBoxGlyphLayoutProcessorAwt());
+     *   builder.useGlyphLayoutProcessor(new PdfBoxGlyphLayoutProcessorAwt());
      * </pre>
      *
      * @param glyphLayoutProcessor glyph layout processor for complex glyph layout, must be not null
