@@ -71,6 +71,4 @@ public class PdfBoxExampleUtil {
             return br.lines().collect(Collectors.joining("\n"));
         }
     }
-
-
 }
