@@ -1,4 +1,4 @@
-package com.openhtmltopdf.pdfbox.glyphlayout.awt;
+package com.openhtmltopdf.pdfbox.glyphlayout;
 
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;

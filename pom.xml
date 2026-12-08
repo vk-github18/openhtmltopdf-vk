@@ -158,9 +158,9 @@
     </profile>
 
     <profile>
-        <id>glyphlayout-awt</id>
+        <id>pdfbox-glyphlayout</id>
         <modules>
-          <module>openhtmltopdf-pdfbox-glyphlayout-awt</module>
+          <module>openhtmltopdf-pdfbox-glyphlayout</module>
         </modules>
       </profile>
   </profiles>

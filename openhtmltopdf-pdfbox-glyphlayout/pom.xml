@@ -9,7 +9,7 @@
         <version>${revision}</version>
     </parent>
 
-    <artifactId>openhtmltopdf-pdfbox-glyphlayout-awt</artifactId>
+    <artifactId>openhtmltopdf-pdfbox-glyphlayout</artifactId>
 
     <packaging>jar</packaging>
 
@@ -27,7 +27,7 @@
     </licenses>
 
     <properties>
-        <pdfbox.version>3.0.8-glyphlayout</pdfbox.version>
+        <pdfbox.version>3.0.9-SNAPSHOT</pdfbox.version>
         <maven.test.skip>false</maven.test.skip>
     </properties>
 
@@ -109,10 +109,6 @@
                 <directory>src/main/resources</directory>
                 <filtering>false</filtering>
             </resource>
-            <resource>
-                <directory>src/test/resources</directory>
-                <filtering>false</filtering>
-            </resource>
         </resources>
 
         <plugins>
@@ -176,9 +172,7 @@
                     </execution>
                 </executions>
             </plugin>
-
         </plugins>
 
     </build>
-
 </project>

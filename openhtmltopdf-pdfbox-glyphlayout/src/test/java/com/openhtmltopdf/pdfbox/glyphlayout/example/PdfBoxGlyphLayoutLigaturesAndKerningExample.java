@@ -2,7 +2,7 @@
 
 package com.openhtmltopdf.pdfbox.glyphlayout.example;
 
-import com.openhtmltopdf.pdfbox.glyphlayout.awt.PdfBoxGlyphLayoutProcessorAwt;
+import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
@@ -10,21 +10,15 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
 import java.awt.FontFormatException;
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * Examples for ligatures and kerning
- *
+ * <p>
  * The default processing of GlyphLayoutProcessor is with ligatures and kerning disabled.
  * You can enable ligatures and kerning using FontOptions, see below.
  *
@@ -53,24 +47,21 @@ class PdfBoxGlyphLayoutLigaturesAndKerningExample
                     new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
-            PDType0Font notoSerif = glyphLayoutProcessor.loadFont(doc, this.getClass().getResourceAsStream("/fonts/noto/NotoSerif-Regular.ttf"));
-            PDType0Font notoSerifKerning = glyphLayoutProcessor.loadFont(doc,
-                    this.getClass().getResourceAsStream("/fonts/noto/NotoSerif-Regular.ttf"),
+            PDType0Font notoSerif = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc,
+                    "/fonts/noto/NotoSerif-Regular.ttf");
+            PDType0Font notoSerifKerning = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc,
+                    "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setKerningOn());
 
-            PDType0Font notoSerifLigatures = glyphLayoutProcessor.loadFont(doc,
-                    this.getClass().getResourceAsStream("/fonts/noto/NotoSerif-Regular.ttf"),
+            PDType0Font notoSerifLigatures = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc,
+                    "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setLigaturesOn());
 
-            PDType0Font notoSerifKerningLigatures = glyphLayoutProcessor.loadFont(doc,
-                    this.getClass().getResourceAsStream("/fonts/noto/NotoSerif-Regular.ttf"),
+            PDType0Font notoSerifKerningLigatures = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc,
+                    "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setKerningOn().setLigaturesOn());
 
-            // Load example HTML from resources
-            InputStream is = PdfBoxGlyphLayoutLigaturesAndKerningExample.class.getResourceAsStream(exampleHtmlPath);
-            Objects.requireNonNull(is, "Could not find Html resource " + exampleHtmlPath);
-            BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
-            String html = br.lines().collect(Collectors.joining("\n"));
+            String html = PdfBoxExampleUtil.loadHtml(exampleHtmlPath);
 
             PdfRendererBuilder builder = new PdfRendererBuilder();
             builder.useGlyphLayoutProcessor(glyphLayoutProcessor)
