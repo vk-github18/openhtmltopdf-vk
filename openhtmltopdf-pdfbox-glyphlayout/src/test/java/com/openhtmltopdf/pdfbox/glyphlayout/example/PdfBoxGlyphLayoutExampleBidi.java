@@ -19,7 +19,6 @@ import java.nio.file.Paths;
  * @author Volker Kunert
  */
 public class PdfBoxGlyphLayoutExampleBidi {
-    public static final String OUTPUT_DIR_NAME = "openhtmltopdf-pdfbox-glyphlayout-awt/target/glyphlayout-example";
 
     public static void main(String[] args) throws Exception {
         String exampleHtmlPath = "/html/GlyphLayoutExampleBidi.html";
@@ -29,7 +28,7 @@ public class PdfBoxGlyphLayoutExampleBidi {
     public void run(String exampleHtmlPath) throws IOException, FontFormatException {
         String baseName = exampleHtmlPath.replaceAll("^/[^/]*/([^.]*).*$", "$1");
 
-        Path outputDir = Paths.get(OUTPUT_DIR_NAME);
+        Path outputDir = Paths.get(PdfBoxExampleUtil.OUTPUT_DIR_NAME);
         Files.createDirectories(outputDir);
         Path out = outputDir.resolve(String.format("%s.pdf", baseName));
 
