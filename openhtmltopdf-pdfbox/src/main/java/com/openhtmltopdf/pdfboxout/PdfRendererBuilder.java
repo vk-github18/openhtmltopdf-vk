@@ -174,13 +174,13 @@ public class PdfRendererBuilder extends BaseRendererBuilder<PdfRendererBuilder, 
 
     /**
      * Supply a PDFBox glyph layout processor to be used when rendering text.
-     * Only available with module glyphlayout-awt
+     * Only available with module pdfbox-glyphlayout
      *
      * <p>Example:
      * <pre>
-     *   Build:  mvn clean install -P glyphlayout-awt
+     *   Build:  mvn clean install -P pdfbox-glyphlayout
      *
-     *   import com.openhtmltopdf.pdfbox.glyphlayout.awt.PdfBoxGlyphLayoutProcessorAwt;
+     *   import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
      *   ...
      *   builder.useGlyphLayoutProcessor(new PdfBoxGlyphLayoutProcessorAwt());
      * </pre>

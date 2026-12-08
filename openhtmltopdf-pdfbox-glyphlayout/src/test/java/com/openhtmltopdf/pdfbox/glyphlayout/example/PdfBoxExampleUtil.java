@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
  */
 public class PdfBoxExampleUtil {
 
-    public static final String OUTPUT_DIR_NAME = "openhtmltopdf-pdfbox-glyphlayout-awt/target/glyphlayout-example";
+    public static final String OUTPUT_DIR_NAME = "openhtmltopdf-pdfbox-glyphlayout/target/glyphlayout-example";
 
     /**
      * Load a font
