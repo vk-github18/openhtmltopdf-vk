@@ -6,7 +6,7 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
 /**
  * Glyph layout processor
  * <p>
- * uses PdfBoxGlyphLayoutFontLoaderAwt providing {@link PdfBoxGlyphLayoutType0Font} for correct
+ * Uses PdfBoxGlyphLayoutFontLoaderAwt providing {@link PdfBoxGlyphLayoutType0Font} for correct
  * computation of getStringWidth
  * <p>
  * If GlyphLayoutProcessorAwt is used instead, getStringWidth will be computed with
