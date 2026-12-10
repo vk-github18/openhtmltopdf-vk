@@ -13,7 +13,7 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
  * the standard method and return wrong values in all cases where advanced layout changes the width.
  * <p>
  * Use the processor only in one thread.
- * The processor can be reused for a document using the same fonts in the same thread.
+ * The processor can be reused for other documents using the same fonts in the same thread.
  */
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
 
