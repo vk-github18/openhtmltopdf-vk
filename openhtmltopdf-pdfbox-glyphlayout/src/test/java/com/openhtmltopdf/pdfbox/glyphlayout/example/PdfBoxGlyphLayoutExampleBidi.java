@@ -1,17 +1,23 @@
 package com.openhtmltopdf.pdfbox.glyphlayout.example;
 
+import com.openhtmltopdf.bidi.support.ICUBidiReorderer;
+import com.openhtmltopdf.bidi.support.ICUBidiSplitter;
+import com.openhtmltopdf.bidi.support.ICUBreakers;
+import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
-import java.awt.*;
+import java.awt.Font;
+import java.awt.FontFormatException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 
 /**
  * Example for PdfBoxGlyphLayoutProcessorAwt for correct glyph layout
@@ -38,8 +44,8 @@ public class PdfBoxGlyphLayoutExampleBidi {
             PdfBoxGlyphLayoutProcessorAwt.Options options =
                     new PdfBoxGlyphLayoutProcessorAwt
                             .Options().useActualText()
-//                            .useOpenHtmlBidi()  //TODO
-//                            .setDefaultTextDirection(Font.LAYOUT_LEFT_TO_RIGHT) //TODO Immer LTR ???
+                            .useOpenHtmlBidi()  //TODO
+                            .setDefaultTextDirection(Font.LAYOUT_LEFT_TO_RIGHT)
                     ;
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
@@ -56,9 +62,10 @@ public class PdfBoxGlyphLayoutExampleBidi {
                     .useFont(new PDFontSupplier(arabic), "Noto Sans Arabic")
                     .useFont(new PDFontSupplier(arimo), "Arimo")
                     .withHtmlContent(html, "")
-//                    .useUnicodeBidiSplitter(new ICUBidiSplitter.ICUBidiSplitterFactory()) //TODO
-//                    .useUnicodeBidiReorderer(new ICUBidiReorderer()) //TODO
-//                    .defaultTextDirection(PdfRendererBuilder.TextDirection.LTR) //TODO
+                    .useUnicodeBidiSplitter(new ICUBidiSplitter.ICUBidiSplitterFactory()) // See com.openhtmltopdf.visualtest.TestSupport.WITH_ARABIC
+                    .useUnicodeBidiReorderer(new ICUBidiReorderer())
+                    .useUnicodeLineBreaker(new ICUBreakers.ICULineBreaker(Locale.US)) // Overrides WITH_FONT
+                    .defaultTextDirection(BaseRendererBuilder.TextDirection.LTR)
                     .run();
         }
     }
