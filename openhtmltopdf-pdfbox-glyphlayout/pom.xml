@@ -94,6 +94,12 @@
             <version>${open.junit4.version}</version>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>io.github.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-rtl-support</artifactId>
+            <version>1.1.105-glyphlayout</version>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

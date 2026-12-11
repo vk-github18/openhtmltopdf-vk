@@ -6,7 +6,7 @@ import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
-import java.awt.FontFormatException;
+import java.awt.*;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
@@ -36,7 +36,11 @@ public class PdfBoxGlyphLayoutExampleBidi {
         try (PDDocument doc = new PDDocument();
                 OutputStream outputStream = Files.newOutputStream(out)) {
             PdfBoxGlyphLayoutProcessorAwt.Options options =
-                    new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
+                    new PdfBoxGlyphLayoutProcessorAwt
+                            .Options().useActualText()
+//                            .useOpenHtmlBidi()  //TODO
+//                            .setDefaultTextDirection(Font.LAYOUT_LEFT_TO_RIGHT) //TODO Immer LTR ???
+                    ;
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
             PDType0Font arabic = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc, "/fonts/noto/NotoSansArabic-Regular.ttf");
@@ -45,12 +49,16 @@ public class PdfBoxGlyphLayoutExampleBidi {
             String html = PdfBoxExampleUtil.loadHtml(exampleHtmlPath);
 
             PdfRendererBuilder builder = new PdfRendererBuilder();
-            builder.useGlyphLayoutProcessor(glyphLayoutProcessor)
+            builder
+                    .useGlyphLayoutProcessor(glyphLayoutProcessor)
                     .toStream(outputStream)
                     .usePDDocument(doc)
                     .useFont(new PDFontSupplier(arabic), "Noto Sans Arabic")
                     .useFont(new PDFontSupplier(arimo), "Arimo")
                     .withHtmlContent(html, "")
+//                    .useUnicodeBidiSplitter(new ICUBidiSplitter.ICUBidiSplitterFactory()) //TODO
+//                    .useUnicodeBidiReorderer(new ICUBidiReorderer()) //TODO
+//                    .defaultTextDirection(PdfRendererBuilder.TextDirection.LTR) //TODO
                     .run();
         }
     }

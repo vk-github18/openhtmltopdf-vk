@@ -2,6 +2,10 @@ package com.openhtmltopdf.pdfbox.glyphlayout;
 
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
+import org.apache.pdfbox.pdmodel.ContentStreamForGlyphLayoutInterface;
+import org.apache.pdfbox.pdmodel.font.PDType0Font;
+
+import java.io.IOException;
 
 /**
  * Glyph layout processor
@@ -16,6 +20,45 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
  * The processor can be reused for other documents using the same fonts in the same thread.
  */
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
+    private final boolean useActualText;
+    private final boolean useOpenHtmlBidi;
+    private final int defaultTextDirection;
+
+    public static class Options extends GlyphLayoutProcessorAwt.Options {
+        protected boolean useActualText;
+        protected int defaultTextDirection;
+        protected boolean useOpenHtmlBidi;
+
+
+        public Options() {
+        }
+
+        public int getDefaultTextDirection() {
+            return defaultTextDirection;
+        }
+
+        public Options setDefaultTextDirection(int defaultTextDirection) {
+            this.defaultTextDirection = defaultTextDirection;
+            return this;
+        }
+
+        public Options useOpenHtmlBidi() {
+            this.useOpenHtmlBidi = true;
+            return this;
+        }
+        public boolean getUseOpenHtmlBidi() {
+            return useOpenHtmlBidi;
+        }
+
+        public Options useActualText() {
+            this.useActualText = true;
+            return this;
+        }
+
+        public boolean getUseActualText() {
+            return this.useActualText;
+        }
+    }
 
     /**
      * Create a new PdfBoxGlyphLayoutProcessorAwt
@@ -23,12 +66,36 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
      */
     public PdfBoxGlyphLayoutProcessorAwt(Options options) {
         super(options);
+        this.useActualText = options.getUseActualText();
+        this.useOpenHtmlBidi = options.getUseOpenHtmlBidi();
+        this.defaultTextDirection = options.getDefaultTextDirection();
     }
 
     /**
      * Create a new PdfBoxGlyphLayoutProcessorAwt
      */
     public PdfBoxGlyphLayoutProcessorAwt() {
+        this.useActualText = false;
+        this.defaultTextDirection = -1;
+        this.useOpenHtmlBidi = false;
+    }
+
+    @Override
+    public void showText(ContentStreamForGlyphLayoutInterface contentStream, PDType0Font font, float fontSize, String text) throws IOException {
+
+        if (!useOpenHtmlBidi) {
+            super.showText(contentStream, font, fontSize, text);
+            return;
+        }
+        if (this.useActualText) {
+            this.beginMarkedContentForActualText(contentStream, text);
+        }
+
+        this.showTextUni(contentStream, font, fontSize, text, defaultTextDirection);
+
+        if (this.useActualText) {
+            this.endMarkedContent(contentStream);
+        }
     }
 
     /**
