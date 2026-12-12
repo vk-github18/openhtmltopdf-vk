@@ -166,7 +166,6 @@ public class PdfBoxGlyphLayoutTest {
                 false, "Arabic word width should differ when glyph shaping is active");
     }
 
-
     @Test
     public void getWidthEqualsForLetterA() throws Exception {
         testWidth("A", "/fonts/arimo/Arimo-Regular.ttf", "Arimo",
