@@ -39,8 +39,6 @@ import java.util.stream.Collectors;
 
 /**
  * Tests for PdfBoxGlyphLayoutProcessorAwt
- * <p>
- * created with support from GitHub Copilot
  */
 public class PdfBoxGlyphLayoutTest {
     public static final String OUTPUT_DIR_NAME = "target/glyphlayout-test";
