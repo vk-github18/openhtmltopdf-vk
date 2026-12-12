@@ -1,17 +1,25 @@
 package com.openhtmltopdf.pdfbox.glyphlayout.test;
 
+import com.openhtmltopdf.bidi.support.ICUBidiReorderer;
+import com.openhtmltopdf.bidi.support.ICUBidiSplitter;
+import com.openhtmltopdf.bidi.support.ICUBreakers;
 import com.openhtmltopdf.css.constants.IdentValue;
 import com.openhtmltopdf.extend.FontContext;
+import com.openhtmltopdf.extend.TextRenderer;
 import com.openhtmltopdf.extend.impl.FSNoOpCacheStore;
+import com.openhtmltopdf.layout.SharedContext;
+import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
 import com.openhtmltopdf.pdfbox.glyphlayout.example.PdfBoxGlyphLayoutExampleBidi;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
 import com.openhtmltopdf.pdfboxout.PdfBoxFSFont;
 import com.openhtmltopdf.pdfboxout.PdfBoxFontResolver;
+import com.openhtmltopdf.pdfboxout.PdfBoxRenderer;
 import com.openhtmltopdf.pdfboxout.PdfBoxTextRenderer;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
+import org.apache.pdfbox.rendering.PDFRenderer;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -25,6 +33,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -82,6 +91,8 @@ public class PdfBoxGlyphLayoutTest {
         int widthNoProcessor = computeWidth(text, fontResource, fontName, false);
         int widthWithProcessor = computeWidth(text, fontResource, fontName, true);
 
+        System.out.printf("%s no=%d with=%d\n", assertionMessage, widthNoProcessor, widthWithProcessor);
+
         if (shouldEqual) {
             Assert.assertEquals(assertionMessage, widthNoProcessor, widthWithProcessor);
         } else {
@@ -96,21 +107,45 @@ public class PdfBoxGlyphLayoutTest {
                 InputStream in = getClass().getResourceAsStream(fontResource)) {
             Assert.assertNotNull(fontResource + " missing", in);
 
+            PdfBoxGlyphLayoutProcessorAwt.Options options =
+                    new PdfBoxGlyphLayoutProcessorAwt
+                            .Options().useActualText()
+                            .useOpenHtmlBidi()  //TODO
+                            .setDefaultTextDirection(Font.LAYOUT_LEFT_TO_RIGHT)
+                    ;
+
+            PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
+
             PDType0Font font =  useGlyphLayoutProcessor ?
-                    new PdfBoxGlyphLayoutProcessorAwt().loadFont(doc, in) :
+                    glyphLayoutProcessor.loadFont(doc, in) :
                     PDType0Font.load(doc, in);
 
+            PdfRendererBuilder builder = new PdfRendererBuilder();
+            if (useGlyphLayoutProcessor) {
+                builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
+            }
+
+            PdfBoxRenderer renderer = builder
+                    .usePDDocument(doc)
+                    .useFont(new PDFontSupplier(font), "Noto Sans Arabic")
+                    .useUnicodeBidiSplitter(new ICUBidiSplitter.ICUBidiSplitterFactory()) // See com.openhtmltopdf.visualtest.TestSupport.WITH_ARABIC
+                    .useUnicodeBidiReorderer(new ICUBidiReorderer())
+                    .useUnicodeLineBreaker(new ICUBreakers.ICULineBreaker(Locale.US)) // Overrides WITH_FONT
+                    .defaultTextDirection(BaseRendererBuilder.TextDirection.LTR)
+                    .buildPdfRenderer();
+
+            PDFontSupplier fontSupplier = new PDFontSupplier(font);
 
             PdfBoxFSFont fsFont = new PdfBoxFSFont(
                     Collections.singletonList(new PdfBoxFontResolver.FontDescription(
-                            doc, () -> font, IdentValue.NORMAL, 400,
+                            doc, fontSupplier, IdentValue.NORMAL, 400,
                             fontName, false, false,
                             FSNoOpCacheStore.INSTANCE)), 24f);
 
-            PdfBoxTextRenderer renderer = new PdfBoxTextRenderer();
-            renderer.setup(new FontContext() {}, null);
+            SharedContext sharedContext = renderer.getSharedContext();
+            TextRenderer textRenderer = sharedContext.getTextRenderer();
 
-            return renderer.getWidth(new FontContext() {}, fsFont, text);
+            return textRenderer.getWidth(new FontContext() {}, fsFont, text);
         }
     }
 
