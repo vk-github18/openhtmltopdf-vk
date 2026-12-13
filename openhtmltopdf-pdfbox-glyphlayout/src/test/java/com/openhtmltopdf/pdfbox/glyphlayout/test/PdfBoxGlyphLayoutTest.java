@@ -15,15 +15,14 @@ import com.openhtmltopdf.pdfboxout.PDFontSupplier;
 import com.openhtmltopdf.pdfboxout.PdfBoxFSFont;
 import com.openhtmltopdf.pdfboxout.PdfBoxFontResolver;
 import com.openhtmltopdf.pdfboxout.PdfBoxRenderer;
-import com.openhtmltopdf.pdfboxout.PdfBoxTextRenderer;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
-import org.apache.pdfbox.rendering.PDFRenderer;
 import org.junit.Assert;
 import org.junit.Test;
 
-import java.awt.*;
+import java.awt.Font;
+import java.awt.FontFormatException;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -125,7 +124,7 @@ public class PdfBoxGlyphLayoutTest {
 
             PdfBoxRenderer renderer = builder
                     .usePDDocument(doc)
-                    .useFont(new PDFontSupplier(font), "Noto Sans Arabic")
+                    .useFont(new PDFontSupplier(font), fontName)
                     .useUnicodeBidiSplitter(new ICUBidiSplitter.ICUBidiSplitterFactory()) // See com.openhtmltopdf.visualtest.TestSupport.WITH_ARABIC
                     .useUnicodeBidiReorderer(new ICUBidiReorderer())
                     .useUnicodeLineBreaker(new ICUBreakers.ICULineBreaker(Locale.US)) // Overrides WITH_FONT
