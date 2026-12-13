@@ -5,6 +5,7 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
 import org.apache.pdfbox.pdmodel.ContentStreamForGlyphLayoutInterface;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
+import java.awt.*;
 import java.io.IOException;
 
 /**
@@ -21,53 +22,20 @@ import java.io.IOException;
  */
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
     private final boolean useActualText;
-    private final boolean useOpenHtmlBidi;
+    private final boolean useGlyphLayoutBidi;
+    private final boolean useFontWidth;
     private final int defaultTextDirection;
-
-    public static class Options extends GlyphLayoutProcessorAwt.Options {
-        protected boolean useActualText;
-        protected int defaultTextDirection;
-        protected boolean useOpenHtmlBidi;
-
-
-        public Options() {
-        }
-
-        public int getDefaultTextDirection() {
-            return defaultTextDirection;
-        }
-
-        public Options setDefaultTextDirection(int defaultTextDirection) {
-            this.defaultTextDirection = defaultTextDirection;
-            return this;
-        }
-
-        public Options useOpenHtmlBidi() {
-            this.useOpenHtmlBidi = true;
-            return this;
-        }
-        public boolean getUseOpenHtmlBidi() {
-            return useOpenHtmlBidi;
-        }
-
-        public Options useActualText() {
-            this.useActualText = true;
-            return this;
-        }
-
-        public boolean getUseActualText() {
-            return this.useActualText;
-        }
-    }
 
     /**
      * Create a new PdfBoxGlyphLayoutProcessorAwt
+     *
      * @param options options for the processor, see {@link org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor.Options}
      */
     public PdfBoxGlyphLayoutProcessorAwt(Options options) {
         super(options);
         this.useActualText = options.getUseActualText();
-        this.useOpenHtmlBidi = options.getUseOpenHtmlBidi();
+        this.useGlyphLayoutBidi = options.getUseGlyphLayoutBidi();
+        this.useFontWidth = options.getUseFontWidth();
         this.defaultTextDirection = options.getDefaultTextDirection();
     }
 
@@ -76,14 +44,16 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
      */
     public PdfBoxGlyphLayoutProcessorAwt() {
         this.useActualText = false;
-        this.defaultTextDirection = -1;
-        this.useOpenHtmlBidi = false;
+        this.defaultTextDirection = Font.LAYOUT_LEFT_TO_RIGHT;
+        this.useGlyphLayoutBidi = false;
+        this.useFontWidth = false;
     }
 
     @Override
-    public void showText(ContentStreamForGlyphLayoutInterface contentStream, PDType0Font font, float fontSize, String text) throws IOException {
+    public void showText(ContentStreamForGlyphLayoutInterface contentStream,
+                         PDType0Font font, float fontSize, String text) throws IOException {
 
-        if (!useOpenHtmlBidi) {
+        if (useGlyphLayoutBidi) {
             super.showText(contentStream, font, fontSize, text);
             return;
         }
@@ -100,10 +70,57 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
 
     /**
      * Create a new instance of a subclass of GlyphLayoutFontLoaderAwt to load the fonts
+     *
      * @return new PdfBoxGlyphLayoutFontLoaderAwt
      */
     @Override
     protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
-        return new PdfBoxGlyphLayoutFontLoaderAwt(this);
+        return new PdfBoxGlyphLayoutFontLoaderAwt(this, useFontWidth);
+    }
+
+    public static class Options extends GlyphLayoutProcessorAwt.Options {
+        protected boolean useActualText = false;
+        protected int defaultTextDirection = Font.LAYOUT_LEFT_TO_RIGHT;
+        protected boolean useGlyphLayoutBidi = false;
+        private boolean useFontWidth = false;
+
+        public Options() {
+        }
+
+        public int getDefaultTextDirection() {
+            return defaultTextDirection;
+        }
+
+        public Options setDefaultTextDirection(int defaultTextDirection) {
+            this.defaultTextDirection = defaultTextDirection;
+            return this;
+        }
+
+        public Options useGlyphLayoutBidi() {
+            this.useGlyphLayoutBidi = true;
+            return this;
+        }
+
+        public boolean getUseGlyphLayoutBidi() {
+            return useGlyphLayoutBidi;
+        }
+
+        public Options useFontWidth() {
+            this.useFontWidth = true;
+            return this;
+        }
+
+        public boolean getUseFontWidth() {
+            return useFontWidth;
+        }
+
+        public Options useActualText() {
+            this.useActualText = true;
+            return this;
+        }
+
+        public boolean getUseActualText() {
+            return this.useActualText;
+        }
     }
 }

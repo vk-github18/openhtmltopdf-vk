@@ -1,5 +1,6 @@
 package com.openhtmltopdf.pdfbox.glyphlayout.example;
 
+import com.openhtmltopdf.pdfbox.glyphlayout.DebugPdfBoxType0Font;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutFontLoaderAwt;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -48,12 +49,26 @@ public class PdfBoxExampleUtil {
     public static PDType0Font loadFont(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor,
                                        PDDocument doc, String path, PdfBoxGlyphLayoutFontLoaderAwt.FontOptions options) throws IOException, FontFormatException {
         try (InputStream inputStream = PdfBoxExampleUtil.class.getResourceAsStream(path)) {
-            Objects.requireNonNull(inputStream, "Arabic font not found");
+            Objects.requireNonNull(inputStream, "Font not found: " + path);
             if (options == null) {
                 return glyphLayoutProcessor.loadFont(doc, inputStream);
             } else {
                 return glyphLayoutProcessor.loadFont(doc, inputStream, options);
             }
+        }
+    }
+    /**
+     * Load a font
+     * @param doc document
+     * @param path path for font file
+     * @return loaded font
+     * @throws IOException if an I/O error occurs
+     * @throws FontFormatException in case of font format exception
+     */
+    public static PDType0Font loadPDType0Font(PDDocument doc, String path) throws IOException, FontFormatException {
+        try (InputStream inputStream = PdfBoxExampleUtil.class.getResourceAsStream(path)) {
+            Objects.requireNonNull(inputStream, "Font not found: " + path);
+            return new DebugPdfBoxType0Font(doc, inputStream, true);
         }
     }
 

@@ -108,7 +108,7 @@ public class PdfBoxGlyphLayoutTest {
             PdfBoxGlyphLayoutProcessorAwt.Options options =
                     new PdfBoxGlyphLayoutProcessorAwt
                             .Options().useActualText()
-                            .useOpenHtmlBidi()  //TODO
+                            .useGlyphLayoutBidi()  //TODO
                             .setDefaultTextDirection(Font.LAYOUT_LEFT_TO_RIGHT)
                     ;
 

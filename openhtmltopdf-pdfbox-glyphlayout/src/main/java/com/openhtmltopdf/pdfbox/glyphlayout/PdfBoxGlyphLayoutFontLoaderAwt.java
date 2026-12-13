@@ -17,14 +17,17 @@ import java.io.IOException;
 public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
 
     protected final PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor;
+    private final boolean useFontWidth;
 
     /**
      * Create a PdfBoxGlyphLayoutFontLoaderAwt
      *
      * @param glyphLayoutProcessor glyph layout processor to be used
      */
-    protected PdfBoxGlyphLayoutFontLoaderAwt(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor) {
+    protected PdfBoxGlyphLayoutFontLoaderAwt(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor,
+                                             boolean useFontWidth) {
         this.glyphLayoutProcessor = glyphLayoutProcessor;
+        this.useFontWidth = useFontWidth;
     }
 
     /**
@@ -43,7 +46,11 @@ public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
     protected PDType0Font loadPDType0Font(PDDocument pdDocument, byte[] fontBytes,
                                           boolean embedSubset) throws IOException {
 
-        return new PdfBoxGlyphLayoutType0Font(glyphLayoutProcessor, pdDocument, fontBytes,
-                embedSubset);
+        if (!useFontWidth) {
+            return new PdfBoxGlyphLayoutType0Font(glyphLayoutProcessor, pdDocument, fontBytes,
+                    embedSubset);
+        } else {
+            return super.loadPDType0Font(pdDocument, fontBytes, embedSubset);
+        }
     }
 }
