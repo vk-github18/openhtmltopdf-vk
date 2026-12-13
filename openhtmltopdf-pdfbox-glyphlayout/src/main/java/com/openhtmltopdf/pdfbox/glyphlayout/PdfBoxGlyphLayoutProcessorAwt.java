@@ -1,7 +1,7 @@
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
-import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
+import org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor;
 import org.apache.pdfbox.pdmodel.ContentStreamForGlyphLayoutInterface;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
@@ -75,11 +75,11 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
      * @return new PdfBoxGlyphLayoutFontLoaderAwt
      */
     @Override
-    protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
+    protected org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
         return new PdfBoxGlyphLayoutFontLoaderAwt(this, usePlainFontWidth);
     }
 
-    public static class Options extends GlyphLayoutProcessorAwt.Options {
+    public static class Options extends AbstractGlyphLayoutProcessor.Options {
         protected boolean useActualText = false;
         protected int defaultTextDirection = Font.LAYOUT_LEFT_TO_RIGHT;
         protected boolean useGlyphLayoutBidi = false;

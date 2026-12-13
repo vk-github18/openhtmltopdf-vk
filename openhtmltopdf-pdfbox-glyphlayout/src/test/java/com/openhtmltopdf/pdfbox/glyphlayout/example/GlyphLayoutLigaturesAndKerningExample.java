@@ -24,18 +24,18 @@ import java.nio.file.Paths;
  *
  * @author Volker Kunert
  */
-class PdfBoxGlyphLayoutLigaturesAndKerningExample
+class GlyphLayoutLigaturesAndKerningExample
 {
 
     public static void main(String[] args) throws Exception {
         String exampleHtmlPath = "/html/GlyphLayoutExampleKerningAndLigatures.html";
-        new PdfBoxGlyphLayoutLigaturesAndKerningExample().run(exampleHtmlPath);
+        new GlyphLayoutLigaturesAndKerningExample().run(exampleHtmlPath);
     }
 
     public void run(String exampleHtmlPath) throws IOException, FontFormatException {
         String baseName = exampleHtmlPath.replaceAll("^/[^/]*/([^.]*).*$", "$1");
 
-        Path outputDir = Paths.get(PdfBoxExampleUtil.OUTPUT_DIR_NAME);
+        Path outputDir = Paths.get(GlyphLayoutExampleUtil.OUTPUT_DIR_NAME);
         Files.createDirectories(outputDir);
         Path out = outputDir.resolve(String.format("%s.pdf", baseName));
 
@@ -46,21 +46,21 @@ class PdfBoxGlyphLayoutLigaturesAndKerningExample
                     new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
-            PDType0Font notoSerif = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc,
+            PDType0Font notoSerif = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc,
                     "/fonts/noto/NotoSerif-Regular.ttf");
-            PDType0Font notoSerifKerning = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc,
+            PDType0Font notoSerifKerning = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setKerningOn());
 
-            PDType0Font notoSerifLigatures = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc,
+            PDType0Font notoSerifLigatures = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setLigaturesOn());
 
-            PDType0Font notoSerifKerningLigatures = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc,
+            PDType0Font notoSerifKerningLigatures = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setKerningOn().setLigaturesOn());
 
-            String html = PdfBoxExampleUtil.loadHtml(exampleHtmlPath);
+            String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
 
             PdfRendererBuilder builder = new PdfRendererBuilder();
             builder.useGlyphLayoutProcessor(glyphLayoutProcessor)

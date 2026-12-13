@@ -22,17 +22,17 @@ import java.nio.file.Paths;
  *
  * @author Volker Kunert
  */
-class PdfBoxGlyphLayoutSMPExample
+class GlyphLayoutSMPExample
 {
     public static void main(String[] args) throws Exception {
         String exampleHtmlPath = "/html/GlyphLayoutExampleSMP.html";
-        new PdfBoxGlyphLayoutSMPExample().run(exampleHtmlPath);
+        new GlyphLayoutSMPExample().run(exampleHtmlPath);
     }
 
     public void run(String exampleHtmlPath) throws IOException, FontFormatException {
         String baseName = exampleHtmlPath.replaceAll("^/[^/]*/([^.]*).*$", "$1");
 
-        Path outputDir = Paths.get(PdfBoxExampleUtil.OUTPUT_DIR_NAME);
+        Path outputDir = Paths.get(GlyphLayoutExampleUtil.OUTPUT_DIR_NAME);
         Files.createDirectories(outputDir);
         Path out = outputDir.resolve(String.format("%s.pdf", baseName));
 
@@ -43,10 +43,10 @@ class PdfBoxGlyphLayoutSMPExample
                     new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
-            PDType0Font notoSans = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc, "/fonts/noto/NotoSans-Regular.ttf");
-            PDType0Font notoSansMath = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc, "/fonts/noto/NotoSansMath-Regular.ttf");
+            PDType0Font notoSans = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, "/fonts/noto/NotoSans-Regular.ttf");
+            PDType0Font notoSansMath = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, "/fonts/noto/NotoSansMath-Regular.ttf");
 
-            String html = PdfBoxExampleUtil.loadHtml(exampleHtmlPath);
+            String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
 
             PdfRendererBuilder builder = new PdfRendererBuilder();
             builder.useGlyphLayoutProcessor(glyphLayoutProcessor)

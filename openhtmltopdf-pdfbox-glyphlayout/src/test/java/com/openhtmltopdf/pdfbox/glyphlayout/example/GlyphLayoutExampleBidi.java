@@ -23,18 +23,18 @@ import java.util.Locale;
  *
  * @author Volker Kunert
  */
-public class PdfBoxGlyphLayoutExampleBidi {
+public class GlyphLayoutExampleBidi {
 
     public static void main(String[] args) throws Exception {
         String exampleHtmlPath = "/html/GlyphLayoutExampleBidi.html";
-        new PdfBoxGlyphLayoutExampleBidi().run(exampleHtmlPath, true);
-        new PdfBoxGlyphLayoutExampleBidi().run(exampleHtmlPath, false);
+        new GlyphLayoutExampleBidi().run(exampleHtmlPath, true);
+        new GlyphLayoutExampleBidi().run(exampleHtmlPath, false);
     }
 
     public void run(String exampleHtmlPath, boolean useGlyphLayoutProcessor) throws IOException, FontFormatException {
         String baseName = exampleHtmlPath.replaceAll("^/[^/]*/([^.]*).*$", "$1");
 
-        Path outputDir = Paths.get(PdfBoxExampleUtil.OUTPUT_DIR_NAME);
+        Path outputDir = Paths.get(GlyphLayoutExampleUtil.OUTPUT_DIR_NAME);
         Files.createDirectories(outputDir);
         Path out = outputDir.resolve(String.format("%s_%s.pdf", baseName, useGlyphLayoutProcessor ?
                 "openHtmlToPdf bidi+glyph layout" :
@@ -50,14 +50,14 @@ public class PdfBoxGlyphLayoutExampleBidi {
 
             String arabicPath = "/fonts/noto/NotoSansArabic-Regular.ttf";
             PDType0Font arabic = useGlyphLayoutProcessor ?
-                    PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc, arabicPath)
-                    : PdfBoxExampleUtil.loadPDType0Font(doc, arabicPath);
+                    GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, arabicPath)
+                    : GlyphLayoutExampleUtil.loadPDType0Font(doc, arabicPath);
             String arimoPath = "/fonts/arimo/Arimo-Regular.ttf";
             PDType0Font arimo = useGlyphLayoutProcessor ?
-                    PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc, arimoPath)
-                    : PdfBoxExampleUtil.loadPDType0Font(doc, arimoPath);
+                    GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, arimoPath)
+                    : GlyphLayoutExampleUtil.loadPDType0Font(doc, arimoPath);
 
-            String html = PdfBoxExampleUtil.loadHtml(exampleHtmlPath);
+            String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
 
             PdfRendererBuilder builder = new PdfRendererBuilder();
             if (useGlyphLayoutProcessor) {

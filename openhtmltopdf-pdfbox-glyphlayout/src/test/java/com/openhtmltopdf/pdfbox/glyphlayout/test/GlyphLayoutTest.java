@@ -10,8 +10,8 @@ import com.openhtmltopdf.extend.impl.FSNoOpCacheStore;
 import com.openhtmltopdf.layout.SharedContext;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
-import com.openhtmltopdf.pdfbox.glyphlayout.example.PdfBoxExampleUtil;
-import com.openhtmltopdf.pdfbox.glyphlayout.example.PdfBoxGlyphLayoutExampleBidi;
+import com.openhtmltopdf.pdfbox.glyphlayout.example.GlyphLayoutExampleUtil;
+import com.openhtmltopdf.pdfbox.glyphlayout.example.GlyphLayoutExampleBidi;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
 import com.openhtmltopdf.pdfboxout.PdfBoxFSFont;
 import com.openhtmltopdf.pdfboxout.PdfBoxFontResolver;
@@ -39,7 +39,7 @@ import java.util.stream.Collectors;
 /**
  * Tests for PdfBoxGlyphLayoutProcessorAwt
  */
-public class PdfBoxGlyphLayoutTest {
+public class GlyphLayoutTest {
     private static final float WIDTH_TOLERANCE = 1f;
     public static final String OUTPUT_DIR_NAME = "target/glyphlayout-test";
 
@@ -54,7 +54,7 @@ public class PdfBoxGlyphLayoutTest {
         Files.createDirectories(outputDir);
         Path output = outputDir.resolve("testComplexTextRendersAcrossShadowPages.pdf");
 
-        try (InputStream is = PdfBoxGlyphLayoutExampleBidi.class.getResourceAsStream(exampleHtmlPath)) {
+        try (InputStream is = GlyphLayoutExampleBidi.class.getResourceAsStream(exampleHtmlPath)) {
             Objects.requireNonNull(is, "Could not find Html resource " + exampleHtmlPath);
 
             try (BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
@@ -109,10 +109,10 @@ public class PdfBoxGlyphLayoutTest {
                 PdfBoxGlyphLayoutProcessorAwt.Options options =
                         new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
                 PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
-                font = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc, fontResource);
+                font = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, fontResource);
                 builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
             } else {
-                font = PdfBoxExampleUtil.loadPDType0Font(doc, fontResource);
+                font = GlyphLayoutExampleUtil.loadPDType0Font(doc, fontResource);
             }
 
             try (PdfBoxRenderer renderer = builder

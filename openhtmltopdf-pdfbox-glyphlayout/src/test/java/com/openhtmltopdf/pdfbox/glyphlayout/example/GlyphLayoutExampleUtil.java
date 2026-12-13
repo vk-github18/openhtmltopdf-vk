@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 /**
  * Utility methods for examples
  */
-public class PdfBoxExampleUtil {
+public class GlyphLayoutExampleUtil {
 
     public static final String OUTPUT_DIR_NAME = "openhtmltopdf-pdfbox-glyphlayout/target/glyphlayout-example";
 
@@ -47,7 +47,7 @@ public class PdfBoxExampleUtil {
      */
     public static PDType0Font loadFont(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor,
                                        PDDocument doc, String path, PdfBoxGlyphLayoutFontLoaderAwt.FontOptions options) throws IOException, FontFormatException {
-        try (InputStream inputStream = PdfBoxExampleUtil.class.getResourceAsStream(path)) {
+        try (InputStream inputStream = GlyphLayoutExampleUtil.class.getResourceAsStream(path)) {
             Objects.requireNonNull(inputStream, "Font not found: " + path);
             if (options == null) {
                 return glyphLayoutProcessor.loadFont(doc, inputStream);
@@ -65,7 +65,7 @@ public class PdfBoxExampleUtil {
      * @throws IOException if an I/O error occurs
      */
     public static PDType0Font loadPDType0Font(PDDocument doc, String path) throws IOException {
-        try (InputStream inputStream = PdfBoxExampleUtil.class.getResourceAsStream(path)) {
+        try (InputStream inputStream = GlyphLayoutExampleUtil.class.getResourceAsStream(path)) {
             Objects.requireNonNull(inputStream, "Font not found: " + path);
             return PDType0Font.load(doc, inputStream, true);
         }
@@ -79,7 +79,7 @@ public class PdfBoxExampleUtil {
      */
     public static String loadHtml(String exampleHtmlPath) throws IOException {
         // Load example HTML from resources
-        try (InputStream is = PdfBoxGlyphLayoutExampleBidi.class.getResourceAsStream(exampleHtmlPath)) {
+        try (InputStream is = GlyphLayoutExampleBidi.class.getResourceAsStream(exampleHtmlPath)) {
             Objects.requireNonNull(is, "Could not find Html resource " + exampleHtmlPath);
             BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
             return br.lines().collect(Collectors.joining("\n"));
