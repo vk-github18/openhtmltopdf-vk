@@ -13,10 +13,11 @@
 
     <packaging>jar</packaging>
 
-    <name>Openhtmltopdf PDFBox GlyphLayoutAwt</name>
+    <name>Openhtmltopdf PDFBox GlyphLayout</name>
+
     <description>Openhtmltopdf is a CSS 2.1 renderer written in Java.
-    	This artifact provides and demonstrates glyph layout for DIN 91379 and
-    	complex scripts using PDFBox GlyphLayoutProcessorAwt.
+        This artifact provides and demonstrates glyph layout for DIN 91379 and
+        complex scripts using PDFBoxGlyphLayoutProcessorAwt.
     </description>
 
     <licenses>
@@ -69,6 +70,12 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>io.github.openhtmltopdf</groupId>
+            <artifactId>openhtmltopdf-rtl-support</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox-layout-awt</artifactId>
             <version>${pdfbox.version}</version>
@@ -92,12 +99,6 @@
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <version>${open.junit4.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.github.openhtmltopdf</groupId>
-            <artifactId>openhtmltopdf-rtl-support</artifactId>
-            <version>1.1.105-glyphlayout</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

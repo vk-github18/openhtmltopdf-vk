@@ -23,7 +23,7 @@ import java.io.IOException;
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
     private final boolean useActualText;
     private final boolean useGlyphLayoutBidi;
-    private final boolean useFontWidth;
+    private final boolean usePlainFontWidth;
     private final int defaultTextDirection;
 
     /**
@@ -35,7 +35,7 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
         super(options);
         this.useActualText = options.getUseActualText();
         this.useGlyphLayoutBidi = options.getUseGlyphLayoutBidi();
-        this.useFontWidth = options.getUseFontWidth();
+        this.usePlainFontWidth = options.getUsePlainFontWidth();
         this.defaultTextDirection = options.getDefaultTextDirection();
     }
 
@@ -43,10 +43,11 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
      * Create a new PdfBoxGlyphLayoutProcessorAwt
      */
     public PdfBoxGlyphLayoutProcessorAwt() {
-        this.useActualText = false;
-        this.defaultTextDirection = Font.LAYOUT_LEFT_TO_RIGHT;
-        this.useGlyphLayoutBidi = false;
-        this.useFontWidth = false;
+        Options options = new Options();
+        this.useActualText = options.getUseActualText();
+        this.defaultTextDirection = options.getDefaultTextDirection();
+        this.useGlyphLayoutBidi = options.getUseGlyphLayoutBidi();
+        this.usePlainFontWidth = options.getUsePlainFontWidth();
     }
 
     @Override
@@ -75,14 +76,14 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
      */
     @Override
     protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
-        return new PdfBoxGlyphLayoutFontLoaderAwt(this, useFontWidth);
+        return new PdfBoxGlyphLayoutFontLoaderAwt(this, usePlainFontWidth);
     }
 
     public static class Options extends GlyphLayoutProcessorAwt.Options {
         protected boolean useActualText = false;
         protected int defaultTextDirection = Font.LAYOUT_LEFT_TO_RIGHT;
         protected boolean useGlyphLayoutBidi = false;
-        private boolean useFontWidth = false;
+        protected boolean usePlainFontWidth = false;
 
         public Options() {
         }
@@ -105,13 +106,13 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
             return useGlyphLayoutBidi;
         }
 
-        public Options useFontWidth() {
-            this.useFontWidth = true;
+        public Options usePlainFontWidth() {
+            this.usePlainFontWidth = true;
             return this;
         }
 
-        public boolean getUseFontWidth() {
-            return useFontWidth;
+        public boolean getUsePlainFontWidth() {
+            return usePlainFontWidth;
         }
 
         public Options useActualText() {

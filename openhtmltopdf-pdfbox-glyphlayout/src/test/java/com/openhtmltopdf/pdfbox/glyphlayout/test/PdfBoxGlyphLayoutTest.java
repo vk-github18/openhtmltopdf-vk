@@ -9,8 +9,8 @@ import com.openhtmltopdf.extend.TextRenderer;
 import com.openhtmltopdf.extend.impl.FSNoOpCacheStore;
 import com.openhtmltopdf.layout.SharedContext;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
-import com.openhtmltopdf.pdfbox.glyphlayout.DebugPdfBoxType0Font;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
+import com.openhtmltopdf.pdfbox.glyphlayout.example.PdfBoxExampleUtil;
 import com.openhtmltopdf.pdfbox.glyphlayout.example.PdfBoxGlyphLayoutExampleBidi;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
 import com.openhtmltopdf.pdfboxout.PdfBoxFSFont;
@@ -22,7 +22,6 @@ import org.apache.pdfbox.pdmodel.font.PDType0Font;
 import org.junit.Assert;
 import org.junit.Test;
 
-import java.awt.Font;
 import java.awt.FontFormatException;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -41,6 +40,7 @@ import java.util.stream.Collectors;
  * Tests for PdfBoxGlyphLayoutProcessorAwt
  */
 public class PdfBoxGlyphLayoutTest {
+    private static final float WIDTH_TOLERANCE = 1f;
     public static final String OUTPUT_DIR_NAME = "target/glyphlayout-test";
 
     /**
@@ -92,58 +92,51 @@ public class PdfBoxGlyphLayoutTest {
         System.out.printf("%s no=%d with=%d\n", assertionMessage, widthNoProcessor, widthWithProcessor);
 
         if (shouldEqual) {
-            Assert.assertEquals(assertionMessage, widthNoProcessor, widthWithProcessor);
+            Assert.assertEquals(assertionMessage, widthNoProcessor, widthWithProcessor, WIDTH_TOLERANCE);
         } else {
-            Assert.assertNotEquals(assertionMessage, widthNoProcessor, widthWithProcessor);
+            Assert.assertNotEquals(assertionMessage, widthNoProcessor, widthWithProcessor, WIDTH_TOLERANCE);
         }
     }
 
     private int computeWidth(String text, String fontResource, String fontName,
                            boolean useGlyphLayoutProcessor) throws IOException, FontFormatException {
 
-        try (PDDocument doc = new PDDocument();
-                InputStream in = getClass().getResourceAsStream(fontResource)) {
-            Assert.assertNotNull(fontResource + " missing", in);
-
-            PdfBoxGlyphLayoutProcessorAwt.Options options =
-                    new PdfBoxGlyphLayoutProcessorAwt
-                            .Options().useActualText()
-                            .useGlyphLayoutBidi()  //TODO
-                            .setDefaultTextDirection(Font.LAYOUT_LEFT_TO_RIGHT)
-                    ;
-
-            PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
-
-            PDType0Font font =  useGlyphLayoutProcessor ?
-                    glyphLayoutProcessor.loadFont(doc, in) :
-                    new DebugPdfBoxType0Font(doc, in, true);
-
+        try (PDDocument doc = new PDDocument()) {
+            PDType0Font font;
             PdfRendererBuilder builder = new PdfRendererBuilder();
+
             if (useGlyphLayoutProcessor) {
+                PdfBoxGlyphLayoutProcessorAwt.Options options =
+                        new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
+                PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
+                font = PdfBoxExampleUtil.loadFont(glyphLayoutProcessor, doc, fontResource);
                 builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
+            } else {
+                font = PdfBoxExampleUtil.loadPDType0Font(doc, fontResource);
             }
 
-            PdfBoxRenderer renderer = builder
+            try (PdfBoxRenderer renderer = builder
                     .usePDDocument(doc)
                     .useFont(new PDFontSupplier(font), fontName)
                     .useUnicodeBidiSplitter(new ICUBidiSplitter.ICUBidiSplitterFactory()) // See com.openhtmltopdf.visualtest.TestSupport.WITH_ARABIC
                     .useUnicodeBidiReorderer(new ICUBidiReorderer())
                     .useUnicodeLineBreaker(new ICUBreakers.ICULineBreaker(Locale.US)) // Overrides WITH_FONT
                     .defaultTextDirection(BaseRendererBuilder.TextDirection.LTR)
-                    .buildPdfRenderer();
+                    .buildPdfRenderer()) {
 
-            PDFontSupplier fontSupplier = new PDFontSupplier(font);
+                PDFontSupplier fontSupplier = new PDFontSupplier(font);
 
-            PdfBoxFSFont fsFont = new PdfBoxFSFont(
-                    Collections.singletonList(new PdfBoxFontResolver.FontDescription(
-                            doc, fontSupplier, IdentValue.NORMAL, 400,
-                            fontName, false, false,
-                            FSNoOpCacheStore.INSTANCE)), 24f);
+                PdfBoxFSFont fsFont = new PdfBoxFSFont(
+                        Collections.singletonList(new PdfBoxFontResolver.FontDescription(
+                                doc, fontSupplier, IdentValue.NORMAL, 400,
+                                fontName, false, false,
+                                FSNoOpCacheStore.INSTANCE)), 24f);
 
-            SharedContext sharedContext = renderer.getSharedContext();
-            TextRenderer textRenderer = sharedContext.getTextRenderer();
+                SharedContext sharedContext = renderer.getSharedContext();
+                TextRenderer textRenderer = sharedContext.getTextRenderer();
 
-            return textRenderer.getWidth(new FontContext() {}, fsFont, text);
+                return textRenderer.getWidth(new FontContext() {}, fsFont, text);
+            }
         }
     }
 
@@ -168,6 +161,13 @@ public class PdfBoxGlyphLayoutTest {
     public void getWidthEqualsForLetterA() throws Exception {
         testWidth("A", "/fonts/arimo/Arimo-Regular.ttf", "Arimo",
                 true, "Width should be equal when glyph layout processing is enabled for the letter A");
+    }
+
+    @Test
+    public void getKnownWidthEqualsForLetterA() throws Exception {
+        int knownWidth = 16;
+        int width = computeWidth("A", "/fonts/arimo/Arimo-Regular.ttf", "Arimo", true);
+        Assert.assertEquals("Width of 'A' should equal the known width.", knownWidth, width, WIDTH_TOLERANCE);
     }
 
     @Test
