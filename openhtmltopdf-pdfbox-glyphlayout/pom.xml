@@ -173,8 +173,9 @@
                             <goal>java</goal>
                         </goals>
                         <configuration>
-                            <mainClass>com.openhtmltopdf.pdfbox.glyphlayout.example.PdfBoxGlyphLayoutExampleDin91379</mainClass>
-                            <classpathScope>runtime</classpathScope>
+                            <mainClass>
+                                com.openhtmltopdf.pdfbox.glyphlayout.example.PdfBoxGlyphLayoutExampleDin91379</mainClass>
+                            <classpathScope>test</classpathScope>
                         </configuration>
                     </execution>
                 </executions>
