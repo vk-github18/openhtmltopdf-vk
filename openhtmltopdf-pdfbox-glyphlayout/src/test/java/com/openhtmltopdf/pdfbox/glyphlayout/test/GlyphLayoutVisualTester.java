@@ -1,11 +1,9 @@
 package com.openhtmltopdf.pdfbox.glyphlayout.test;
 
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
-import com.openhtmltopdf.pdfbox.glyphlayout.example.GlyphLayoutExampleUtil;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.openhtmltopdf.visualtest.VisualTester;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
 import java.io.File;
 import java.io.IOException;
@@ -13,13 +11,14 @@ import java.io.IOException;
 public class GlyphLayoutVisualTester extends VisualTester implements VisualTester.BuilderConfig {
 
     protected PDDocument document;
+    protected PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor;
 
     public GlyphLayoutVisualTester(String resourceHtmlPath, String pathExpectedPrimary, File pathOutput) {
         super(resourceHtmlPath, pathExpectedPrimary, pathOutput);
     }
 
     protected PdfRendererBuilder createPdfRendererBuilder() {
-        return new GlyphLayoutRendererBuilder(document);
+        return new GlyphLayoutRendererBuilder(glyphLayoutProcessor, document);
     }
 
     /**
@@ -33,15 +32,8 @@ public class GlyphLayoutVisualTester extends VisualTester implements VisualTeste
                 new PdfBoxGlyphLayoutProcessorAwt
                         .Options().useActualText();
 
-        PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
-        PDDocument doc = new PDDocument();
-
-        String arabicPath = "/fonts/noto/NotoSansArabic-Regular.ttf";
-        PDType0Font arabic =
-                GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, arabicPath);
-        String arimoPath = "/fonts/arimo/Arimo-Regular.ttf";
-        PDType0Font arimo =
-                GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, arimoPath);
+        glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
+        document = new PDDocument();
 
         builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
     }
@@ -57,6 +49,6 @@ public class GlyphLayoutVisualTester extends VisualTester implements VisualTeste
             this.configure(builder);
             additionalBuilderConfiguration.configure(builder);
         };
-        super.runTest(resource, configuration);
+        return super.runTest(resource, configuration);
     }
 }
