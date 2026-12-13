@@ -9,6 +9,7 @@ import com.openhtmltopdf.extend.TextRenderer;
 import com.openhtmltopdf.extend.impl.FSNoOpCacheStore;
 import com.openhtmltopdf.layout.SharedContext;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
+import com.openhtmltopdf.pdfbox.glyphlayout.DebugPdfBoxType0Font;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
 import com.openhtmltopdf.pdfbox.glyphlayout.example.PdfBoxGlyphLayoutExampleBidi;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
@@ -115,7 +116,7 @@ public class PdfBoxGlyphLayoutTest {
 
             PDType0Font font =  useGlyphLayoutProcessor ?
                     glyphLayoutProcessor.loadFont(doc, in) :
-                    PDType0Font.load(doc, in);
+                    new DebugPdfBoxType0Font(doc, in, true);
 
             PdfRendererBuilder builder = new PdfRendererBuilder();
             if (useGlyphLayoutProcessor) {

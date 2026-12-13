@@ -44,6 +44,8 @@ public class PdfBoxGlyphLayoutType0Font extends PDType0Font {
         if (text == null || text.isEmpty()) {
             return 0.0f;
         }
-        return glyphLayoutProcessor.getStringWidth(this, textSpaceToCharacterSpaceFactor, text);
+        float width = glyphLayoutProcessor.getStringWidth(this, textSpaceToCharacterSpaceFactor, text);
+        System.out.printf("PdfBoxGlyphLayoutType0Font: %f %s %s\n", width, this.getBaseFont(), text);
+        return width;
     }
 }
