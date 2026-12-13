@@ -10,8 +10,11 @@ import java.io.IOException;
 
 public class GlyphLayoutVisualTester extends VisualTester implements VisualTester.BuilderConfig {
 
-    protected PDDocument document;
-    protected PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor;
+    protected PDDocument document = new PDDocument();
+    protected PdfBoxGlyphLayoutProcessorAwt.Options options =
+            new PdfBoxGlyphLayoutProcessorAwt
+                    .Options().useActualText();
+    protected PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt();
 
     public GlyphLayoutVisualTester(String resourceHtmlPath, String pathExpectedPrimary, File pathOutput) {
         super(resourceHtmlPath, pathExpectedPrimary, pathOutput);
@@ -28,10 +31,6 @@ public class GlyphLayoutVisualTester extends VisualTester implements VisualTeste
      */
     @Override
     public void configure(PdfRendererBuilder builder) {
-        PdfBoxGlyphLayoutProcessorAwt.Options options =
-                new PdfBoxGlyphLayoutProcessorAwt
-                        .Options().useActualText();
-
         glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
         document = new PDDocument();
 

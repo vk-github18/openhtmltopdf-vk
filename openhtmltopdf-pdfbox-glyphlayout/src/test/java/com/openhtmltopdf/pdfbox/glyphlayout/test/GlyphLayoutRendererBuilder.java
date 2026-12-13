@@ -33,7 +33,17 @@ public class GlyphLayoutRendererBuilder extends PdfRendererBuilder {
             Integer fontWeight,
             FontStyle fontStyle,
             boolean subset) {
-        throw new UnsupportedOperationException("Not supported yet.");
+
+        try (InputStream inputStream = Files.newInputStream(fontFile.toPath());) {
+            Objects.requireNonNull(inputStream, "Font not found: " + fontFile.getAbsolutePath());
+            PDType0Font font = glyphLayoutProcessor.loadFont(document, inputStream);
+            useFont(new PDFontSupplier(font), fontFamily, fontWeight, fontStyle, subset);
+            return this;
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        } catch (FontFormatException e) {
+            throw new RuntimeException(e);
+        }
     }
 
 
