@@ -10,6 +10,7 @@ import com.openhtmltopdf.extend.impl.FSNoOpCacheStore;
 import com.openhtmltopdf.layout.SharedContext;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
+import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutRendererBuilder;
 import com.openhtmltopdf.pdfbox.glyphlayout.example.GlyphLayoutExampleUtil;
 import com.openhtmltopdf.pdfbox.glyphlayout.example.GlyphLayoutExampleBidi;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
@@ -69,9 +70,8 @@ public class GlyphLayoutTest {
                         PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt();
                         PDType0Font arimo = glyphLayoutProcessor.loadFont(doc, fontIs);
 
-                        PdfRendererBuilder builder = new PdfRendererBuilder();
-                        builder.useGlyphLayoutProcessor(glyphLayoutProcessor)
-                                .toStream(outputStream)
+                        PdfRendererBuilder builder = new PdfBoxGlyphLayoutRendererBuilder(glyphLayoutProcessor, doc);
+                        builder.toStream(outputStream)
                                 .usePDDocument(doc)
                                 .useFont(new PDFontSupplier(arimo), "Arimo")
                                 .withHtmlContent(html, "")
@@ -103,16 +103,17 @@ public class GlyphLayoutTest {
 
         try (PDDocument doc = new PDDocument()) {
             PDType0Font font;
-            PdfRendererBuilder builder = new PdfRendererBuilder();
+            PdfRendererBuilder builder;
 
             if (useGlyphLayoutProcessor) {
                 PdfBoxGlyphLayoutProcessorAwt.Options options =
                         new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
                 PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
-                font = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, fontResource);
-                builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
+                font = glyphLayoutProcessor.loadFont(doc, fontResource);
+                builder = new PdfBoxGlyphLayoutRendererBuilder(glyphLayoutProcessor, doc);
             } else {
                 font = GlyphLayoutExampleUtil.loadPDType0Font(doc, fontResource);
+                builder = new PdfRendererBuilder();
             }
 
             try (PdfBoxRenderer renderer = builder

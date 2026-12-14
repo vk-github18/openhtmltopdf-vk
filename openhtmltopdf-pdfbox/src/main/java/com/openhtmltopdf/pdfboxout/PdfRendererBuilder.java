@@ -172,28 +172,6 @@ public class PdfRendererBuilder extends BaseRendererBuilder<PdfRendererBuilder, 
         return this;
     }
 
-    /**
-     * Supply a PDFBox glyph layout processor to be used when rendering text.
-     * Only available with module pdfbox-glyphlayout
-     *
-     * <p>Example:
-     * <pre>
-     *   Build:  mvn clean install -P pdfbox-glyphlayout
-     *
-     *   import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
-     *   ...
-     *   builder.useGlyphLayoutProcessor(new PdfBoxGlyphLayoutProcessorAwt());
-     * </pre>
-     *
-     * @param glyphLayoutProcessor glyph layout processor for complex glyph layout, must be not null
-     * @return this builder for fluent chaining
-     */
-    public PdfRendererBuilder useGlyphLayoutProcessor(GlyphLayoutProcessorInterface glyphLayoutProcessor) {
-        Objects.requireNonNull(glyphLayoutProcessor, "glyphLayoutProcessor must be not null!");
-        state._glyphLayoutProcessor = glyphLayoutProcessor;
-        return this;
-    }
-
 
     /**
      * Set the PDF version, typically we use 1.7. If you set a lower version, it is

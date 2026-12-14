@@ -21,41 +21,6 @@ public class GlyphLayoutExampleUtil {
 
     public static final String OUTPUT_DIR_NAME = "openhtmltopdf-pdfbox-glyphlayout/target/glyphlayout-example";
 
-    /**
-     * Load a font
-     * @param glyphLayoutProcessor glyph layout processor
-     * @param doc document
-     * @param path path for font file
-     * @return loaded font
-     * @throws IOException if an I/O error occurs
-     * @throws FontFormatException in case of font format exception
-     */
-    public static PDType0Font loadFont(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor,
-                                       PDDocument doc, String path) throws IOException, FontFormatException {
-        return loadFont(glyphLayoutProcessor, doc, path, null);
-    }
-
-    /**
-     * Load a font
-     * @param glyphLayoutProcessor glyph layout processor
-     * @param doc document
-     * @param path path for font file
-     * @param options font options
-     * @return loaded font
-     * @throws IOException if an I/O error occurs
-     * @throws FontFormatException in case of font format exception
-     */
-    public static PDType0Font loadFont(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor,
-                                       PDDocument doc, String path, PdfBoxGlyphLayoutFontLoaderAwt.FontOptions options) throws IOException, FontFormatException {
-        try (InputStream inputStream = GlyphLayoutExampleUtil.class.getResourceAsStream(path)) {
-            Objects.requireNonNull(inputStream, "Font not found: " + path);
-            if (options == null) {
-                return glyphLayoutProcessor.loadFont(doc, inputStream);
-            } else {
-                return glyphLayoutProcessor.loadFont(doc, inputStream, options);
-            }
-        }
-    }
 
     /**
      * Load a font

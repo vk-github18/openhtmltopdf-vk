@@ -51,11 +51,11 @@ public class GlyphLayoutExampleBidi {
 
             String arabicPath = "/fonts/noto/NotoSansArabic-Regular.ttf";
             PDType0Font arabic = useGlyphLayoutProcessor ?
-                    GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, arabicPath)
+                    glyphLayoutProcessor.loadFont(doc, arabicPath)
                     : GlyphLayoutExampleUtil.loadPDType0Font(doc, arabicPath);
             String arimoPath = "/fonts/arimo/Arimo-Regular.ttf";
             PDType0Font arimo = useGlyphLayoutProcessor ?
-                    GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, arimoPath)
+                    glyphLayoutProcessor.loadFont(doc, arimoPath)
                     : GlyphLayoutExampleUtil.loadPDType0Font(doc, arimoPath);
 
             String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
@@ -63,7 +63,6 @@ public class GlyphLayoutExampleBidi {
             PdfRendererBuilder builder;
             if (useGlyphLayoutProcessor) {
                 builder = new PdfBoxGlyphLayoutRendererBuilder(glyphLayoutProcessor, doc);
-                builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
             } else {
                 builder = new PdfRendererBuilder();
             }

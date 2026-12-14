@@ -3,10 +3,13 @@ package com.openhtmltopdf.pdfbox.glyphlayout;
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
 import org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor;
 import org.apache.pdfbox.pdmodel.ContentStreamForGlyphLayoutInterface;
+import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
 import java.awt.*;
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.Objects;
 
 /**
  * Glyph layout processor
@@ -122,6 +125,34 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
 
         public boolean getUseActualText() {
             return this.useActualText;
+        }
+    }
+
+    /**
+     * Load a font
+     * @param doc document
+     * @param path path for font file
+     * @return loaded font
+     * @throws IOException if an I/O error occurs
+     * @throws FontFormatException in case of font format exception
+     */
+    public PDType0Font loadFont(PDDocument doc, String path) throws IOException, FontFormatException {
+        return loadFont(doc, path, null);
+    }
+
+    /**
+     * Load a font
+     * @param doc document
+     * @param path path for font file
+     * @param options font options
+     * @return loaded font
+     * @throws IOException if an I/O error occurs
+     * @throws FontFormatException in case of font format exception
+     */
+    public PDType0Font loadFont(PDDocument doc, String path, PdfBoxGlyphLayoutFontLoaderAwt.FontOptions options) throws IOException, FontFormatException {
+        try (InputStream inputStream = PdfBoxGlyphLayoutProcessorAwt.class.getResourceAsStream(path)) {
+            Objects.requireNonNull(inputStream, "Font not found: " + path);
+            return loadFont(doc, inputStream, options);
         }
     }
 }

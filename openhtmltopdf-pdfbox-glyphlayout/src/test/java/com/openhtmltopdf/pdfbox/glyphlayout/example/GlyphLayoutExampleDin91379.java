@@ -39,15 +39,14 @@ public class GlyphLayoutExampleDin91379 {
                     new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
-            PDType0Font notoSans = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, "/fonts/noto/NotoSans-Regular.ttf");
-            PDType0Font notoSansMath = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc, "/fonts/noto/NotoSansMath-Regular.ttf");
+            PDType0Font notoSans = glyphLayoutProcessor.loadFont(doc, "/fonts/noto/NotoSans-Regular.ttf");
+            PDType0Font notoSansMath = glyphLayoutProcessor.loadFont(doc, "/fonts/noto/NotoSansMath-Regular.ttf");
 
             String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
 
             PdfRendererBuilder builder;
             if (useGlyphLayoutProcessor) {
                 builder = new PdfBoxGlyphLayoutRendererBuilder(glyphLayoutProcessor, doc);
-                builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
             } else {
                 builder = new PdfRendererBuilder();
             }

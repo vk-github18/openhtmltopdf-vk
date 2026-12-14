@@ -47,26 +47,24 @@ class GlyphLayoutLigaturesAndKerningExample
                     new PdfBoxGlyphLayoutProcessorAwt.Options().useActualText();
             PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
-            PDType0Font notoSerif = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc,
+            PDType0Font notoSerif = glyphLayoutProcessor.loadFont(doc,
                     "/fonts/noto/NotoSerif-Regular.ttf");
-            PDType0Font notoSerifKerning = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc,
+            PDType0Font notoSerifKerning = glyphLayoutProcessor.loadFont(doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setKerningOn());
 
-            PDType0Font notoSerifLigatures = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc,
+            PDType0Font notoSerifLigatures = glyphLayoutProcessor.loadFont(doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setLigaturesOn());
 
-            PDType0Font notoSerifKerningLigatures = GlyphLayoutExampleUtil.loadFont(glyphLayoutProcessor, doc,
+            PDType0Font notoSerifKerningLigatures = glyphLayoutProcessor.loadFont(doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
                     new GlyphLayoutFontLoaderAwt.FontOptions().setKerningOn().setLigaturesOn());
 
             String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
 
             PdfRendererBuilder builder = new PdfBoxGlyphLayoutRendererBuilder(glyphLayoutProcessor, doc);
-            builder.useGlyphLayoutProcessor(glyphLayoutProcessor)
-                    .toStream(outputStream)
-                    .usePDDocument(doc)
+            builder.toStream(outputStream)
                     .useFont(new PDFontSupplier(notoSerif), "Noto Serif")
                     .useFont(new PDFontSupplier(notoSerifKerning), "Noto Serif Kerning")
                     .useFont(new PDFontSupplier(notoSerifLigatures), "Noto Serif Ligatures")
