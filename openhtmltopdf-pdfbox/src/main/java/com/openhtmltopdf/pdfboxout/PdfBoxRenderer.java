@@ -142,12 +142,10 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
 
     private final int _initialPageNumber;
 
-    private GlyphLayoutProcessorInterface _glyphLayoutProcessor;
-
     /**
      * This method is constantly changing as options are added to the builder.
      */
-    PdfBoxRenderer(
+    protected PdfBoxRenderer(
             BaseDocument doc,
             UnicodeImplementation unicode,
             PageDimensions pageSize,
@@ -176,8 +174,6 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
             _colorProfile = state._colorProfile;
 
             _hyphenator = state._hyphenator;
-
-            _glyphLayoutProcessor = state._glyphLayoutProcessor;
 
             _dotsPerPoint = DEFAULT_DOTS_PER_POINT;
             _testMode = state._testMode;
@@ -556,19 +552,16 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
 
         PDPage page = _pageSupplier.requestPage(doc, w, h, mainPageIndex, shadowPageIndex);
 
-        PDPageContentStream cs = createPDPageContentStream(doc, page, AppendMode.APPEND, !_testMode, _glyphLayoutProcessor);
+        PDPageContentStream cs = createPDPageContentStream(doc, page, AppendMode.APPEND, !_testMode);
 
         _outputDevice.initializePage(cs, page, h);
         
         return cs;
     }
 
-    private PDPageContentStream createPDPageContentStream(PDDocument document, PDPage sourcePage, AppendMode appendContent,
-                                                          boolean compress, GlyphLayoutProcessorInterface glyphLayoutProcessor) throws IOException {
+    protected PDPageContentStream createPDPageContentStream(PDDocument document, PDPage sourcePage, AppendMode appendContent,
+                                                          boolean compress) throws IOException {
         PDPageContentStream cs = new PDPageContentStream(document, sourcePage, appendContent, compress);
-        if (glyphLayoutProcessor != null) {
-            cs.setGlyphLayoutProcessor(glyphLayoutProcessor);
-        }
         return cs;
     }
 
@@ -680,7 +673,7 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
             PDPage shadowPdPage = 
                 _pageSupplier.requestPage(doc, shadowWidth, shadowHeight, mainPageIndex, i);
 
-            try (PDPageContentStream shadowCs = createPDPageContentStream(doc, shadowPdPage, AppendMode.APPEND, !_testMode, _glyphLayoutProcessor)) {
+            try (PDPageContentStream shadowCs = createPDPageContentStream(doc, shadowPdPage, AppendMode.APPEND, !_testMode)) {
                 _outputDevice.initializePage(shadowCs, shadowPdPage, shadowHeight);
                 c.setShadowPageNumber(i);
 

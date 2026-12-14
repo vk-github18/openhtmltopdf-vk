@@ -1,17 +1,26 @@
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
+import com.openhtmltopdf.outputdevice.helper.AddedFont;
+import com.openhtmltopdf.outputdevice.helper.BaseDocument;
+import com.openhtmltopdf.outputdevice.helper.PageDimensions;
+import com.openhtmltopdf.outputdevice.helper.UnicodeImplementation;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
+import com.openhtmltopdf.pdfboxout.PdfBoxRenderer;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
-import org.apache.pdfbox.pdmodel.GlyphLayoutProcessorInterface;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilderState;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
 import java.awt.*;
+import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.EnumSet;
 import java.util.Objects;
 import java.util.Set;
 
@@ -34,34 +43,24 @@ public class PdfBoxGlyphLayoutRendererBuilder extends PdfRendererBuilder {
 
     public PdfBoxGlyphLayoutRendererBuilder(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor,
                                             PDDocument document) {
-        state.pddocument = document;
         Objects.requireNonNull(document, "document must not be null!");
-        this.glyphLayoutProcessor = glyphLayoutProcessor;
+        state.pddocument = document;
         Objects.requireNonNull(glyphLayoutProcessor, "glyphLayoutProcessor must not be null!");
+        this.glyphLayoutProcessor = glyphLayoutProcessor;
         state._glyphLayoutProcessor = glyphLayoutProcessor;
     }
 
-    /**
-     * Supply a PDFBox glyph layout processor to be used when rendering text.
-     * Only available with module pdfbox-glyphlayout
-     *
-     * <p>Example:
-     * <pre>
-     *   Build:  mvn clean install -P pdfbox-glyphlayout
-     *
-     *   import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
-     *   ...
-     *   builder.useGlyphLayoutProcessor(new PdfBoxGlyphLayoutProcessorAwt());
-     * </pre>
-     *
-     * @param glyphLayoutProcessor glyph layout processor for complex glyph layout, must be not null
-     * @return this builder for fluent chaining
-     */
-    public PdfRendererBuilder useGlyphLayoutProcessor(GlyphLayoutProcessorInterface glyphLayoutProcessor) {
-        Objects.requireNonNull(glyphLayoutProcessor, "glyphLayoutProcessor must be not null!");
-        state._glyphLayoutProcessor = glyphLayoutProcessor;
-        return this;
+    @Override
+    protected PdfBoxRenderer createPdfBoxRenderer(
+            BaseDocument doc,
+            UnicodeImplementation unicode,
+            PageDimensions pageSize,
+            PdfRendererBuilderState state,
+            Closeable diagnosticConsumer) {
+
+        return new PdfBoxGlyphLayoutRenderer(glyphLayoutProcessor, doc, unicode, pageSize, state, diagnosticConsumer);
     }
+
 
     @Override
     public PdfRendererBuilder usePDDocument(PDDocument doc) {
@@ -97,14 +96,8 @@ public class PdfBoxGlyphLayoutRendererBuilder extends PdfRendererBuilder {
             FontStyle fontStyle,
             boolean subset) {
 
-        try (InputStream inputStream = Files.newInputStream(fontFile.toPath())) {
-            Objects.requireNonNull(inputStream, "Font not found: " + fontFile.getAbsolutePath());
-            PDType0Font font = glyphLayoutProcessor.loadFont(state.pddocument, inputStream);
-            useFont(new PDFontSupplier(font), fontFamily, fontWeight, fontStyle, subset);
-            return this;
-        } catch (IOException | FontFormatException e) {
-            throw new RuntimeException(e);
-        }
+        useFont(fontFile, fontFamily, fontWeight, fontStyle, subset, EnumSet.of(FSFontUseCase.DOCUMENT));
+        return this;
     }
 
     @Override
@@ -116,7 +109,14 @@ public class PdfBoxGlyphLayoutRendererBuilder extends PdfRendererBuilder {
             boolean subset,
             Set<FSFontUseCase> fontUsedFor) {
 
-        useFont(fontFile, fontFamily, fontWeight, fontStyle, subset);
-        return this;
+        try (InputStream inputStream = Files.newInputStream(fontFile.toPath())) {
+            Objects.requireNonNull(inputStream, "Font not found: " + fontFile.getAbsolutePath());
+            PDType0Font font = glyphLayoutProcessor.loadFont(state.pddocument, inputStream);
+            state._fonts.add(new AddedFont(new PDFontSupplier(font), fontWeight, fontFamily, subset, fontStyle, fontUsedFor));
+            return this;
+        } catch (IOException | FontFormatException e) {
+            throw new RuntimeException(e);
+        }
     }
+
 }

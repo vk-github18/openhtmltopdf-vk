@@ -49,6 +49,17 @@ public class PdfRendererBuilder extends BaseRendererBuilder<PdfRendererBuilder, 
         }
     }
 
+    protected PdfBoxRenderer createPdfBoxRenderer(
+            BaseDocument doc,
+            UnicodeImplementation unicode,
+            PageDimensions pageSize,
+            PdfRendererBuilderState state,
+            Closeable diagnosticConsumer) {
+
+        return new PdfBoxRenderer(doc, unicode, pageSize, state, diagnosticConsumer);
+    }
+
+
     /**
      * Build a PdfBoxRenderer for further customization. Remember to call
      * {@link PdfBoxRenderer#close()} after use.
@@ -72,7 +83,7 @@ public class PdfRendererBuilder extends BaseRendererBuilder<PdfRendererBuilder, 
 
         BaseDocument doc = new BaseDocument(state._baseUri, state._html, state._document, state._file, state._uri);
 
-        PdfBoxRenderer renderer = new PdfBoxRenderer(doc, unicode, pageSize, state, diagnosticConsumer);
+        PdfBoxRenderer renderer = createPdfBoxRenderer(doc, unicode, pageSize, state, diagnosticConsumer);
 
         try {
             PdfBoxFontResolver resolver = renderer.getFontResolver();
