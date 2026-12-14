@@ -1,5 +1,6 @@
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
+import com.openhtmltopdf.extend.FSSupplier;
 import com.openhtmltopdf.outputdevice.helper.AddedFont;
 import com.openhtmltopdf.outputdevice.helper.BaseDocument;
 import com.openhtmltopdf.outputdevice.helper.PageDimensions;
@@ -9,8 +10,6 @@ import com.openhtmltopdf.pdfboxout.PdfBoxRenderer;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilderState;
 import org.apache.pdfbox.pdmodel.PDDocument;
-import org.apache.pdfbox.pdmodel.PDPage;
-import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDFont;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
@@ -47,7 +46,6 @@ public class PdfBoxGlyphLayoutRendererBuilder extends PdfRendererBuilder {
         state.pddocument = document;
         Objects.requireNonNull(glyphLayoutProcessor, "glyphLayoutProcessor must not be null!");
         this.glyphLayoutProcessor = glyphLayoutProcessor;
-        state._glyphLayoutProcessor = glyphLayoutProcessor;
     }
 
     @Override
@@ -119,4 +117,32 @@ public class PdfBoxGlyphLayoutRendererBuilder extends PdfRendererBuilder {
         }
     }
 
+
+    @Override
+    public PdfRendererBuilder useFont(
+            FSSupplier<InputStream> supplier, String fontFamily) {
+            return useFont(supplier, fontFamily, 400, FontStyle.NORMAL, true);
+    }
+
+
+    public PdfRendererBuilder useFont(
+            FSSupplier<InputStream> supplier, String fontFamily, Integer fontWeight,
+            FontStyle fontStyle, boolean subset) {
+
+        return useFont(supplier, fontFamily, fontWeight, fontStyle, subset, EnumSet.of(FSFontUseCase.DOCUMENT));
+    }
+
+    public PdfRendererBuilder useFont(
+            FSSupplier<InputStream> supplier, String fontFamily, Integer fontWeight,
+            FontStyle fontStyle, boolean subset, Set<FSFontUseCase> useFontFlags) {
+        try {
+            InputStream inputStream = supplier.supply();
+            PDType0Font font = glyphLayoutProcessor.loadFont(state.pddocument, inputStream);
+            state._fonts.add(new AddedFont(new PDFontSupplier(font), fontWeight, fontFamily, subset, fontStyle, useFontFlags));
+        } catch (IOException|FontFormatException e) {
+            throw new RuntimeException(e);
+        }
+        return this;
+    }
 }
+

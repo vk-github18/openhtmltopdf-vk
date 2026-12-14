@@ -17,17 +17,20 @@ import java.io.IOException;
 public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
 
     protected final PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor;
-    private final boolean usePlainFontWidth;
+    private boolean usePlainFontWidth;
 
     /**
      * Create a PdfBoxGlyphLayoutFontLoaderAwt
      *
      * @param glyphLayoutProcessor glyph layout processor to be used
      */
-    protected PdfBoxGlyphLayoutFontLoaderAwt(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor,
-                                             boolean usePlainFontWidth) {
+    protected PdfBoxGlyphLayoutFontLoaderAwt(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor) {
         this.glyphLayoutProcessor = glyphLayoutProcessor;
+    }
+
+    protected PdfBoxGlyphLayoutFontLoaderAwt setUsePlainFontWidth(boolean usePlainFontWidth) {
         this.usePlainFontWidth = usePlainFontWidth;
+        return this;
     }
 
     /**

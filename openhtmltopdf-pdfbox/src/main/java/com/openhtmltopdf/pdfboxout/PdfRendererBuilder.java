@@ -21,7 +21,6 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.EnumSet;
-import java.util.Objects;
 import java.util.logging.Level;
 
 @SuppressWarnings({"UnusedReturnValue", "unused"}) // Return values are used by clients

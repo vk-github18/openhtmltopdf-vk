@@ -24,6 +24,8 @@ import java.util.Objects;
  * The processor can be reused for other documents using the same fonts in the same thread.
  */
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
+    protected PdfBoxGlyphLayoutFontLoaderAwt glyphLayoutFontLoaderAwt;
+
     private final boolean useActualText;
     private final boolean useGlyphLayoutBidi;
     private final boolean usePlainFontWidth;
@@ -40,6 +42,8 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
         this.useGlyphLayoutBidi = options.getUseGlyphLayoutBidi();
         this.usePlainFontWidth = options.getUsePlainFontWidth();
         this.defaultTextDirection = options.getDefaultTextDirection();
+
+        glyphLayoutFontLoaderAwt.setUsePlainFontWidth(usePlainFontWidth);
     }
 
     /**
@@ -79,7 +83,8 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
      */
     @Override
     protected org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
-        return new PdfBoxGlyphLayoutFontLoaderAwt(this, usePlainFontWidth);
+        glyphLayoutFontLoaderAwt =  new PdfBoxGlyphLayoutFontLoaderAwt(this);
+        return glyphLayoutFontLoaderAwt;
     }
 
     public static class Options extends AbstractGlyphLayoutProcessor.Options {
