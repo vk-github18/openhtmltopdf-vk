@@ -135,8 +135,7 @@ public class PdfBoxGlyphLayoutRendererBuilder extends PdfRendererBuilder {
     public PdfRendererBuilder useFont(
             FSSupplier<InputStream> supplier, String fontFamily, Integer fontWeight,
             FontStyle fontStyle, boolean subset, Set<FSFontUseCase> useFontFlags) {
-        try {
-            InputStream inputStream = supplier.supply();
+        try (InputStream inputStream = supplier.supply()) {
             PDType0Font font = glyphLayoutProcessor.loadFont(state.pddocument, inputStream);
             state._fonts.add(new AddedFont(new PDFontSupplier(font), fontWeight, fontFamily, subset, fontStyle, useFontFlags));
         } catch (IOException|FontFormatException e) {
