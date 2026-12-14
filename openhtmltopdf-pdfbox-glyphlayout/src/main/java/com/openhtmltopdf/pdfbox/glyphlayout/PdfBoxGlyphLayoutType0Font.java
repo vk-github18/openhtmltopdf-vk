@@ -1,6 +1,5 @@
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
-import org.apache.pdfbox.pdmodel.GlyphLayoutProcessorInterface;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
@@ -13,7 +12,7 @@ import java.util.Objects;
  * Instances are created by {@link PdfBoxGlyphLayoutProcessorAwt}
  */
 public class PdfBoxGlyphLayoutType0Font extends PDType0Font {
-    protected final GlyphLayoutProcessorInterface glyphLayoutProcessor;
+    protected final PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor;
     private final float textSpaceToCharacterSpaceFactor;
 
     /**
@@ -26,7 +25,7 @@ public class PdfBoxGlyphLayoutType0Font extends PDType0Font {
      *
      * Vertical fonts are not supported, because they are not supported by AWT
      */
-    protected PdfBoxGlyphLayoutType0Font(GlyphLayoutProcessorInterface glyphLayoutProcessor, PDDocument doc, byte[] fontBytes, boolean embedSubset) throws IOException {
+    protected PdfBoxGlyphLayoutType0Font(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor, PDDocument doc, byte[] fontBytes, boolean embedSubset) throws IOException {
         super(doc, fontBytes,  embedSubset, false);
         Objects.requireNonNull(glyphLayoutProcessor, "LayoutProcessor has to be not null");
         this.glyphLayoutProcessor = glyphLayoutProcessor;
