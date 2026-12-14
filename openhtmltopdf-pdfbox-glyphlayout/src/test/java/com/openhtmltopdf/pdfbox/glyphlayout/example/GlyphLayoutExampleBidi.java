@@ -5,6 +5,7 @@ import com.openhtmltopdf.bidi.support.ICUBidiSplitter;
 import com.openhtmltopdf.bidi.support.ICUBreakers;
 import com.openhtmltopdf.outputdevice.helper.BaseRendererBuilder;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
+import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -59,9 +60,12 @@ public class GlyphLayoutExampleBidi {
 
             String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
 
-            PdfRendererBuilder builder = new PdfRendererBuilder();
+            PdfRendererBuilder builder;
             if (useGlyphLayoutProcessor) {
+                builder = new PdfBoxGlyphLayoutRendererBuilder(glyphLayoutProcessor, doc);
                 builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
+            } else {
+                builder = new PdfRendererBuilder();
             }
 
             builder.toStream(outputStream)

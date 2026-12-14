@@ -1,6 +1,7 @@
 package com.openhtmltopdf.pdfbox.glyphlayout.example;
 
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
+import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -43,9 +44,12 @@ public class GlyphLayoutExampleDin91379 {
 
             String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
 
-            PdfRendererBuilder builder = new PdfRendererBuilder();
+            PdfRendererBuilder builder;
             if (useGlyphLayoutProcessor) {
+                builder = new PdfBoxGlyphLayoutRendererBuilder(glyphLayoutProcessor, doc);
                 builder.useGlyphLayoutProcessor(glyphLayoutProcessor);
+            } else {
+                builder = new PdfRendererBuilder();
             }
             builder.toStream(outputStream)
                     .usePDDocument(doc)

@@ -1,5 +1,6 @@
 package com.openhtmltopdf.pdfbox.glyphlayout.test;
 
+import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutRendererBuilder;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import com.openhtmltopdf.visualtest.VisualTester;
@@ -21,7 +22,7 @@ public class GlyphLayoutVisualTester extends VisualTester implements VisualTeste
     }
 
     protected PdfRendererBuilder createPdfRendererBuilder() {
-        return new GlyphLayoutRendererBuilder(glyphLayoutProcessor, document);
+        return new PdfBoxGlyphLayoutRendererBuilder(glyphLayoutProcessor, document);
     }
 
     /**
