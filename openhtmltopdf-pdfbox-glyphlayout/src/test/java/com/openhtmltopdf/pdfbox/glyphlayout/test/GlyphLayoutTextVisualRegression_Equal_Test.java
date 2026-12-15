@@ -25,8 +25,11 @@ import java.util.Map;
 
 import static org.junit.Assert.assertTrue;
 
+/**
+ * Tests having a different visual result with glyph layout
+ */
 @RunWith(PrintingRunner.class)
-public class GlyphLayoutTextVisualRegressionTest {
+public class GlyphLayoutTextVisualRegression_Equal_Test {
     protected VisualTester vtester;
 
     @BeforeClass
@@ -37,7 +40,8 @@ public class GlyphLayoutTextVisualRegressionTest {
 
     @Before
     public void configureTester() {
-        File outputDirectory = new File("target/test/visual-tests/test-output/");
+        File outputDirectory = new File("target/test/visual-tests/test-output-equal/");
+        outputDirectory.mkdirs();
 
         vtester = new GlyphLayoutVisualTester(
                 "/visualtest/html/text/",     /* Resource path. */
@@ -522,58 +526,6 @@ public class GlyphLayoutTextVisualRegressionTest {
     }
 
     /**
-     * Tests that bi-directional Arabic renders correctly (at least as far as I can compare with browser).
-     */
-    @Test
-    public void testArabicBiDi() throws IOException {
-        assertTrue(vtester.runTest("arabic-bidi", TestSupport.WITH_ARABIC));
-    }
-
-    /**
-     * Tests that list numbers are placed correctly for RTL ol elements.
-     * https://github.com/danfickle/openhtmltopdf/pull/655
-     */
-    @Test
-    public void testPr655RtlNumericList() throws IOException {
-        assertTrue(vtester.runTest("pr-655-rtl-numeric-list", TestSupport.WITH_ARABIC));
-    }
-
-    /**
-     * Tests that rtl and bidi with text-align: justify works correctly.
-     */
-    @Test
-    public void testIssue514JustifyRtl() throws IOException {
-        assertTrue(vtester.runTest("rtl-justify", TestSupport.WITH_ARABIC));
-    }
-
-    /**
-     * Tests that letter-spacing property works correctly with bi-directional text.
-     * Semi-related to issue 342.
-     */
-    @Test
-    public void testLetterSpacingBidi() throws IOException {
-        assertTrue(vtester.runTest("letter-spacing-bidi", TestSupport.WITH_ARABIC));
-    }
-
-    /**
-     * Tests that the direction CSS property (as opposed to dir attribute)
-     * is honored.
-     */
-    @Test
-    public void testIssue464RtlWithPhoneNumber() throws IOException {
-        assertTrue(vtester.runTest("issue-464-rtl-with-phone-number", TestSupport.WITH_ARABIC));
-    }
-
-    /**
-     * Tests that letter spacing property works correctly with mutliple fallback fonts.
-     * Issue 342.
-     */
-    @Test
-    public void testLetterSpacingFallbackFonts() throws IOException {
-        assertTrue(vtester.runTest("letter-spacing-fallback-fonts", TestSupport.WITH_EXTRA_FONT));
-    }
-
-    /**
      * Tests the word-spacing property on its own, together with letter-spacing,
      * and under the various text alignments.
      */
@@ -589,35 +541,6 @@ public class GlyphLayoutTextVisualRegressionTest {
     @Test
     public void testLetterSpacingJustify() throws IOException {
         assertTrue(run("letter-spacing-justify"));
-    }
-
-    /**
-     * Tests that text-justification works when fallback fonts are being used.
-     */
-    @Test
-    public void testJustificationFallbackFonts() throws IOException {
-        assertTrue(vtester.runTest("text-justify-fallback-fonts", TestSupport.WITH_EXTRA_FONT));
-    }
-
-    /**
-     * Tests that justified text doesn't have space at the end of some lines.
-     * Issue 351.
-     */
-    @Test
-    public void testJustifySpaceAtEnd() throws IOException {
-        assertTrue(vtester.runTest("text-justify-space-at-end", TestSupport.WITH_COLLAPSED_LINE_BREAKER));
-    }
-
-    /**
-     * Tests that soft hyphens used as a line break are converted to visible hyphens.
-     * Issue 403.
-     */
-    @Test
-    public void testSoftHyphens() throws IOException {
-        assertTrue(vtester.runTest("soft-hyphens", builder -> {
-            TestSupport.WITH_COLLAPSED_LINE_BREAKER.configure(builder);
-            builder.useFont(new File("target/test/visual-tests/SourceSansPro-Regular.ttf"), "ExtraFont");
-        }));
     }
 
     /**
