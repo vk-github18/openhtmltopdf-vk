@@ -77,7 +77,8 @@ public class PdfBoxGlyphLayoutRendererBuilder extends PdfRendererBuilder {
             throw new IllegalArgumentException("Font " + fontFamily + " not supported. "
                     + "Load the font with PdfBoxGlyphLayoutProcessorAwt.loadFont() method.");
         }
-        super.useFont(supplier, fontFamily, fontWeight, fontStyle, subset);
+        // Use a new PDFontSupplier to avoid a second call to supplier.supply to avoid unwanted effects.
+        super.useFont(new PDFontSupplier(font), fontFamily, fontWeight, fontStyle, subset);
         return this;
     }
 

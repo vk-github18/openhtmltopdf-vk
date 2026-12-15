@@ -15,7 +15,7 @@ public class GlyphLayoutVisualTester extends VisualTester {
     protected PdfBoxGlyphLayoutProcessorAwt.Options options =
             new PdfBoxGlyphLayoutProcessorAwt
                     .Options().useActualText();
-    protected PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt();
+    protected PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor = new PdfBoxGlyphLayoutProcessorAwt(options);
 
     public GlyphLayoutVisualTester(String resourceHtmlPath, String pathExpectedPrimary, File pathOutput) {
         super(resourceHtmlPath, pathExpectedPrimary, pathOutput);
