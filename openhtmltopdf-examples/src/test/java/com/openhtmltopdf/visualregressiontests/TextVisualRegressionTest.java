@@ -33,7 +33,7 @@ import com.openhtmltopdf.visualtest.VisualTester;
 
 @RunWith(PrintingRunner.class)
 public class TextVisualRegressionTest {
-    protected VisualTester vtester;
+    private VisualTester vtester;
 
     @BeforeClass
     public static void makeFontFiles() throws IOException {
