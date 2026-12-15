@@ -1,3 +1,23 @@
+/*
+ * Copyright (C) 2026 Volker Kunert
+ *
+ * This file is part of OpenHTMLtoPDF.
+ *
+ * https://github.com/openhtmltopdf/openhtmltopdf
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+ * GNU Lesser General Public License for details.
+ *
+ * SPDX-License-Identifier: LGPL-3.0-or-later
+ */
+
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
@@ -22,6 +42,8 @@ import java.util.Objects;
  * <p>
  * Use one processor only in one thread, create a new processor for a new thread.
  * The processor can be reused for other documents using the same fonts in the same thread.
+ *
+ * @author Volker Kunert
  */
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
     protected PdfBoxGlyphLayoutFontLoaderAwt glyphLayoutFontLoaderAwt;
