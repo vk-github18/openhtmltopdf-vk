@@ -85,7 +85,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     //   Dividing by _dotsPerPoint will convert OpenHTMLtoPDF dots to PDF points.
     //   Theoretically, this is all configurable, but not tested at all with other values.
     //
-    
+
     private enum GraphicsOperation {
         FILL,
         STROKE,
@@ -114,18 +114,18 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
             return ret;
         }
     }
-    
+
     private static final AffineTransform IDENTITY = new AffineTransform();
     private static final BasicStroke STROKE_ONE = new BasicStroke(1);
     private static final boolean ROUND_RECT_DIMENSIONS_DOWN = false;
 
     // The current PDF page.
     private PDPage _page;
-    
+
     // A wrapper around the IOException throwing content stream methods which only throws runtime exceptions.
     // Created for every page.
     private PdfContentStreamAdapter _cp;
-    
+
     // We need the page height because the project uses top down units which PDFs use bottom up units.
     // This is in PDF points unit (1/72 inch).
     private float _pageHeight;
@@ -142,7 +142,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     // The desired colors as set by setColor.
     // To make sure this color is set on the PDF graphics stream call ensureFillColor or ensureStrokeColor.
     private final PageState _desiredPageState = new PageState();
-    
+
     // The page state stack
     private final Deque<PageState> _pageStateStack = new ArrayDeque<>();
 
@@ -150,17 +150,17 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     // This is already transformed to PDF points units.
     // Call setStrokeDiff to set this on the PDF graphics stream.
     private Stroke _stroke = null;
-    
+
     // Same as _stroke, but not transformed. That is, it is in internal dots units.
     private Stroke _originalStroke = null;
-    
+
     // The currently set stroke on the PDF graphics stream. When we call setStokeDiff
     // this is compared with _stroke and only the differences are output to the graphics stream.
     private Stroke _oldStroke = null;
 
     // Essentially per-run global variables.
     private SharedContext _sharedContext;
-    
+
     // The project internal dots per PDF point unit. See discussion of units above.
     private float _dotsPerPoint;
 
@@ -175,7 +175,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
 
     // Contains all the state needed to manage form controls
     private final PdfBoxPerDocumentFormState _formState = new PdfBoxPerDocumentFormState();
-    
+
     // The root box in the document. We keep this so we can search for specific boxes below it
     // such as links or form controls which we need to position.
     private Box _root;
@@ -184,11 +184,11 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     // so we can use it to offset when we need to know the PDF page number.
     // NOTE: Not tested recently, this feature may be broken.
     private int _startPageNo;
-    
+
     // Whether we are in test mode, currently not used here, but keep around in case we need it down the track.
     @SuppressWarnings("unused")
     private final boolean _testMode;
-    
+
     // Link manage handles a links. We add the link in paintBackground and then output links when the document is finished.
     private PdfBoxFastLinkManager _linkManager;
 
@@ -204,11 +204,11 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
 
     // Font Mapping for the Graphics2D output
     private PdfBoxGraphics2DFontTextDrawer _fontTextDrawer;
-    
+
     // If we are attempting to be PDF/UA compliant (ie tagged pdf), a helper, otherwise null.
     private PdfBoxAccessibilityHelper _pdfUa;
     private final boolean _pdfUaConform;
-    
+
     private final boolean _pdfAConform;
 
     private final PdfRendererBuilder.PdfAConformance _pdfAConformance;
@@ -252,7 +252,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
      */
     @Override
     protected void drawInlineTextString(RenderingContext c, InlineText inlineText, String text,
-            float x, float y, JustificationInfo info) {
+                                        float x, float y, JustificationInfo info) {
         if (_font.isKerning() && inlineText.getTextDirection() == BidiSplitter.LTR) {
             String runs = inlineText.isEndsOnSoftHyphen() ?
                     text.substring(0, text.length() - 1) + "\u00ad-" : text;
@@ -281,12 +281,12 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         _cp = new PdfContentStreamAdapter(currentPage);
         _page = page;
         _pageHeight = height;
-        
+
         _desiredPageState.fillColor = null;
         _desiredPageState.strokeColor = null;
-        
+
         pushState(new PageState());
-        
+
         _transform = new AffineTransform();
         _transform.scale(1.0d / _dotsPerPoint, 1.0d / _dotsPerPoint);
 
@@ -295,20 +295,20 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         _oldStroke = _stroke;
 
         setStrokeDiff(_stroke, null);
-        
+
         if (_pdfUa != null) {
             _pdfUa.startPage(_page, _cp, _renderingContext, _pageHeight, _transform);
         }
     }
-    
+
     private PageState currentState() {
         return _pageStateStack.peekFirst();
     }
-    
+
     private void pushState(PageState state) {
         _pageStateStack.addFirst(state);
     }
-    
+
     private PageState popState() {
         return _pageStateStack.removeFirst();
     }
@@ -317,7 +317,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     public void finishPage() {
         _cp.closeContent();
         popState();
-        
+
         if (_pdfUa != null) {
             _pdfUa.endPage();
         }
@@ -338,19 +338,19 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
 
         // processLinkLater will take care of making sure it is actually a link.
         _linkManager.processLinkLater(c, box, _page, _pageHeight, _transform);
-       
+
         if (box.getElement() != null && box.getElement().getNodeName().equals("form")) {
             _formState.addFormIfRequired(box, this);
         } else if (box.getElement() != null &&
-                   ArrayUtil.isOneOf(box.getElement().getNodeName(), "input", "textarea", "button", "select", "openhtmltopdf-combo")) {
+                ArrayUtil.isOneOf(box.getElement().getNodeName(), "input", "textarea", "button", "select", "openhtmltopdf-combo")) {
             // Add controls to list to process later. We do this in case we paint a control background
             // before its associated form.
             _formState.addControlIfRequired(box, _page, _transform, c, _pageHeight);
         }
     }
 
-	private void processControls(RenderingContext renderingContext) {
-		_formState.processControls(_sharedContext, _writer, _root, renderingContext);
+    private void processControls(RenderingContext renderingContext) {
+        _formState.processControls(_sharedContext, _writer, _root, renderingContext);
     }
 
     /**
@@ -369,8 +369,8 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     @Override
     public void setColor(FSColor color) {
         if (color instanceof FSRGBColor) {
-             this._desiredPageState.fillColor = color;
-             this._desiredPageState.strokeColor = color;
+            this._desiredPageState.fillColor = color;
+            this._desiredPageState.strokeColor = color;
         } else if (color instanceof FSCMYKColor) {
             this._desiredPageState.fillColor = color;
             this._desiredPageState.strokeColor = color;
@@ -474,9 +474,9 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         catch (Exception e) {
             // Fallthrough, we'll have to process the string into font runs.
         }
-        
+
         List<FontRun> fontRuns = PdfBoxTextRenderer.divideIntoFontRuns(_font, effectiveString, _reorderer);
-        
+
         float xOffset = 0f;
         for (FontRun run : fontRuns) {
             drawStringFast(run.string, x + xOffset, y, info, run.description, _font.getSize2D());
@@ -485,8 +485,8 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
                     xOffset += ((run.description.getFont().getStringWidth(run.string) / 1000f) * _font.getSize2D());
                 } else {
                     xOffset += ((run.description.getFont().getStringWidth(run.string) / 1000f) * _font.getSize2D()) +
-                               (run.spaceCharacterCount * info.getSpaceAdjust()) +
-                               (run.otherCharacterCount * info.getNonSpaceAdjust());
+                            (run.spaceCharacterCount * info.getSpaceAdjust()) +
+                            (run.otherCharacterCount * info.getNonSpaceAdjust());
                 }
             } catch (Exception e) {
                 XRLog.log(Level.WARNING, LogMessageId.LogMessageId0Param.RENDER_BUG_FONT_DIDNT_CONTAIN_EXPECTED_CHARACTER, e);
@@ -505,7 +505,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
             xOffset += (run.width() / 1000f) * _font.getSize2D();
             if (info != null) {
                 xOffset += (run.spaceCharacterCount * info.getSpaceAdjust()) +
-                           (run.otherCharacterCount * info.getNonSpaceAdjust());
+                        (run.otherCharacterCount * info.getNonSpaceAdjust());
             }
         }
     }
@@ -520,7 +520,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
      * with the kerning after each character of <code>s</code>, or null.
      */
     private void drawStringFast(String s, float x, float y, JustificationInfo info, FontDescription desc, float fontSize,
-            float[] kerning) {
+                                float[] kerning) {
         if (s.length() == 0)
             return;
 
@@ -533,12 +533,12 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         inverse.scale(_dotsPerPoint, _dotsPerPoint);
         double[] mx = new double[6];
         inverse.getMatrix(mx);
-        
+
         float b = (float) mx[1];
         float c = (float) mx[2];
-        
+
         fontSize = fontSize / _dotsPerPoint;
-        
+
         boolean resetMode = false;
         FontSpecification fontSpec = getFontSpecification();
         if (fontSpec != null) {
@@ -561,7 +561,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         }
 
         _cp.beginText();
-        
+
         _cp.setFont(desc.getFont(), fontSize);
         _cp.setTextMatrix((float) mx[0], b, c, (float) mx[3], (float) mx[4], (float) mx[5]);
 
@@ -669,7 +669,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
             else {
                 assert(state.fillColor instanceof FSRGBColor || state.fillColor instanceof FSCMYKColor);
             }
-       }
+        }
     }
 
     private void ensureStrokeColor() {
@@ -758,7 +758,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     private void followPath(Shape s, GraphicsOperation drawType) {
         if (s == null)
             return;
-        
+
         if (drawType == GraphicsOperation.STROKE) {
             if (!(_stroke instanceof BasicStroke)) {
                 s = _stroke.createStrokedShape(s);
@@ -773,7 +773,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         } else if (drawType == GraphicsOperation.FILL) {
             ensureFillColor();
         }
-        
+
         PathIterator points;
         if (drawType == GraphicsOperation.CLIP) {
             points = s.getPathIterator(IDENTITY);
@@ -787,50 +787,50 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
             int segtype = points.currentSegment(coords);
             normalizeY(coords);
             switch (segtype) {
-            case PathIterator.SEG_CLOSE:
-                _cp.closeSubpath();
-                break;
+                case PathIterator.SEG_CLOSE:
+                    _cp.closeSubpath();
+                    break;
 
-            case PathIterator.SEG_CUBICTO:
-                _cp.curveTo(coords[0], coords[1], coords[2], coords[3], coords[4], coords[5]);
-                break;
+                case PathIterator.SEG_CUBICTO:
+                    _cp.curveTo(coords[0], coords[1], coords[2], coords[3], coords[4], coords[5]);
+                    break;
 
-            case PathIterator.SEG_LINETO:
-                _cp.lineTo(coords[0], coords[1]);
-                break;
+                case PathIterator.SEG_LINETO:
+                    _cp.lineTo(coords[0], coords[1]);
+                    break;
 
-            case PathIterator.SEG_MOVETO:
-                _cp.moveTo(coords[0], coords[1]);
-                break;
+                case PathIterator.SEG_MOVETO:
+                    _cp.moveTo(coords[0], coords[1]);
+                    break;
 
-            case PathIterator.SEG_QUADTO:
-                _cp.curveTo(coords[0], coords[1], coords[2], coords[3]);
-                break;
+                case PathIterator.SEG_QUADTO:
+                    _cp.curveTo(coords[0], coords[1], coords[2], coords[3]);
+                    break;
             }
             points.next();
         }
-        
+
         switch (drawType) {
-        case FILL:
-            if (traces > 0) {
+            case FILL:
+                if (traces > 0) {
+                    if (points.getWindingRule() == PathIterator.WIND_EVEN_ODD)
+                        _cp.fillEvenOdd();
+                    else
+                        _cp.fillNonZero();
+                }
+                break;
+            case STROKE:
+                if (traces > 0)
+                    _cp.stroke();
+                break;
+            default: // drawType==CLIP
+                if (traces == 0)
+                    _cp.addRect(0, 0, 0, 0);
                 if (points.getWindingRule() == PathIterator.WIND_EVEN_ODD)
-                    _cp.fillEvenOdd();
+                    _cp.clipEvenOdd();
                 else
-                    _cp.fillNonZero();
-            }
-            break;
-        case STROKE:
-            if (traces > 0)
-                _cp.stroke();
-            break;
-        default: // drawType==CLIP
-            if (traces == 0)
-                _cp.addRect(0, 0, 0, 0);
-            if (points.getWindingRule() == PathIterator.WIND_EVEN_ODD)
-                _cp.clipEvenOdd();
-            else
-                _cp.clipNonZero();
-            _cp.newPath();
+                    _cp.clipNonZero();
+                _cp.newPath();
         }
     }
 
@@ -840,7 +840,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     public float normalizeY(float y) {
         return _pageHeight - y;
     }
-    
+
     /**
      * Converts a top down unit to a bottom up PDF unit for the specified page height.
      */
@@ -869,26 +869,26 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
             _cp.setLineWidth(nStroke.getLineWidth());
         if (!oldOk || nStroke.getEndCap() != oStroke.getEndCap()) {
             switch (nStroke.getEndCap()) {
-            case BasicStroke.CAP_BUTT:
-                _cp.setLineCap(0);
-                break;
-            case BasicStroke.CAP_SQUARE:
-                _cp.setLineCap(2);
-                break;
-            default:
-                _cp.setLineCap(1);
+                case BasicStroke.CAP_BUTT:
+                    _cp.setLineCap(0);
+                    break;
+                case BasicStroke.CAP_SQUARE:
+                    _cp.setLineCap(2);
+                    break;
+                default:
+                    _cp.setLineCap(1);
             }
         }
         if (!oldOk || nStroke.getLineJoin() != oStroke.getLineJoin()) {
             switch (nStroke.getLineJoin()) {
-            case BasicStroke.JOIN_MITER:
-                _cp.setLineJoin(0);
-                break;
-            case BasicStroke.JOIN_BEVEL:
-                _cp.setLineJoin(2);
-                break;
-            default:
-                _cp.setLineJoin(1);
+                case BasicStroke.JOIN_MITER:
+                    _cp.setLineJoin(0);
+                    break;
+                case BasicStroke.JOIN_BEVEL:
+                    _cp.setLineJoin(2);
+                    break;
+                default:
+                    _cp.setLineJoin(1);
             }
         }
         if (!oldOk || nStroke.getMiterLimit() != oStroke.getMiterLimit())
@@ -938,19 +938,19 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         return new BasicStroke(st.getLineWidth() * scale, st.getEndCap(), st.getLineJoin(), st.getMiterLimit(), dash, st.getDashPhase()
                 * scale);
     }
-    
+
     @Override
     public void popClip() {
         _cp.restoreGraphics();
         popState();
         clearPageState();
     }
-    
+
     @Override
     public void pushClip(Shape s) {
         _cp.saveGraphics();
         pushState(currentState().copy());
-        
+
         if (s != null) {
             Shape s1 = _transform.createTransformedShape(s);
             followPath(s1, GraphicsOperation.CLIP);
@@ -961,7 +961,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     public Stroke getStroke() {
         return _originalStroke;
     }
-    
+
     @Override
     public void realizeImage(PdfBoxImage img) {
         PDImageXObject xobject;
@@ -977,7 +977,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     @Override
     public void drawLinearGradient(FSLinearGradient backgroundLinearGradient, Shape bounds) {
         if (backgroundLinearGradient.getStopPoints().size() < 2 ||
-            backgroundLinearGradient.getGradientLineLength() == 0f) {
+                backgroundLinearGradient.getGradientLineLength() == 0f) {
             // A shading needs a ramp between two stop points and a line to run along.
             return;
         }
@@ -998,31 +998,31 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         PdfBoxImage img = (PdfBoxImage) fsImage;
 
         PDImageXObject xobject = img.getXObject();
-		if (interpolate) {
-		    // PDF/A does not support setting the interpolate flag to true.
-		    if (!_pdfAConform) {
-			xobject.setInterpolate(true);
-		    }
-		} else {
-			/*
-			 * Specialcase for not interpolating an image, default is to always interpolate.
-			 * We must copy the image
-			 */
-			try {
-				InputStream inputStream = xobject.getStream().getCOSObject().createRawInputStream();
-				PDImageXObject cloneImage = new PDImageXObject(_writer, inputStream, COSName.FLATE_DECODE,
-						xobject.getWidth(), xobject.getHeight(), xobject.getBitsPerComponent(),
-						xobject.getColorSpace());
-				cloneImage.setInterpolate(false);
-				if (xobject.getSoftMask() != null)
-					cloneImage.getCOSObject().setItem(COSName.SMASK, xobject.getSoftMask());
-				inputStream.close();
-				xobject = cloneImage;
-			} catch (IOException e) {
-				throw new RuntimeException(e);
-			}
-		}
-        
+        if (interpolate) {
+            // PDF/A does not support setting the interpolate flag to true.
+            if (!_pdfAConform) {
+                xobject.setInterpolate(true);
+            }
+        } else {
+            /*
+             * Specialcase for not interpolating an image, default is to always interpolate.
+             * We must copy the image
+             */
+            try {
+                InputStream inputStream = xobject.getStream().getCOSObject().createRawInputStream();
+                PDImageXObject cloneImage = new PDImageXObject(_writer, inputStream, COSName.FLATE_DECODE,
+                        xobject.getWidth(), xobject.getHeight(), xobject.getBitsPerComponent(),
+                        xobject.getColorSpace());
+                cloneImage.setInterpolate(false);
+                if (xobject.getSoftMask() != null)
+                    cloneImage.getCOSObject().setItem(COSName.SMASK, xobject.getSoftMask());
+                inputStream.close();
+                xobject = cloneImage;
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+
 
         AffineTransform transformer = (AffineTransform) getTransform().clone();
         transformer.translate(x, y);
@@ -1036,14 +1036,14 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         _cp.drawImage(xobject, (float) mx[4], (float) mx[5], (float) mx[0],
                 (float) mx[3]);
     }
-    
+
     @Override
     public void drawPdfAsImage(PDFormXObject _srcObject, Rectangle contentBounds, float intrinsicWidth, float intrinsicHeight) {
         // We start with the page margins...
         AffineTransform af = AffineTransform.getTranslateInstance(
                 getTransform().getTranslateX(),
                 (_pageHeight) - getTransform().getTranslateY());
-        
+
         // Then the x and y of this object...
         af.translate(contentBounds.getX() / _dotsPerPoint, -(contentBounds.getY() / _dotsPerPoint));
 
@@ -1053,11 +1053,11 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         if (scale != null) {
             af.concatenate(scale);
         }
-        
+
         // And take into account the height of the drawn feature...
         // And yes these transforms were all determined by trial and error!
         af.translate(0, -((intrinsicHeight / _dotsPerPoint)));
-            
+
         _cp.saveGraphics();
         _cp.applyPdfMatrix(af);
         _cp.drawXForm(_srcObject);
@@ -1075,7 +1075,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         _linkManager = new PdfBoxFastLinkManager(_sharedContext, _dotsPerPoint, _root, this);
         _namedDestinationManager = new PdfBoxNamedDestinationManager(_writer, _sharedContext, _dotsPerPoint, this);
         loadMetadata(doc);
-        
+
         if (_pdfUaConform) {
             _pdfUa = new PdfBoxAccessibilityHelper(this, _root, doc);
         }
@@ -1093,15 +1093,15 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         _bmManager.writeOutline(c, root);
 
         // Also need access to the structure tree.
-		processControls(c);
+        processControls(c);
         _linkManager.processLinks(_pdfUa);
         _namedDestinationManager.processNamedDestinations(c, root);
-        
+
         if (_pdfUa != null) {
             _pdfUa.finishNumberTree();
         }
     }
-    
+
     @Override
     public int getPageRefY(Box box) {
         if (box instanceof InlineLayoutBox) {
@@ -1118,7 +1118,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     /**
      * Appends a name/content metadata pair to this output device. A name or
      * content value of null will be ignored.
-     * 
+     *
      * @param name
      *            the name of the metadata element to add.
      */
@@ -1134,7 +1134,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
      * Searches the metadata name/content pairs of the current document and
      * returns the content value from the first pair with a matching name. The
      * search is case insensitive.
-     * 
+     *
      * @param name
      *            the metadata element name to locate.
      * @return the content value of the first found metadata element; otherwise
@@ -1156,7 +1156,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
      * Searches the metadata name/content pairs of the current document and
      * returns any content values with a matching name in an ArrayList. The
      * search is case insensitive.
-     * 
+     *
      * @param name
      *            the metadata element name to locate.
      * @return an ArrayList with matching content values; otherwise an empty
@@ -1179,7 +1179,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
      * Locates and stores all metadata values in the document head that contain
      * name/content pairs. If there is no pair with a name of "title", any
      * content in the title element is saved as a "title" metadata item.
-     * 
+     *
      * @param doc
      *            the Document level node of the parsed xhtml file.
      */
@@ -1286,9 +1286,9 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
             // clipped away. Keep it fractional: truncating to whole pixels shaves the last
             // sliver off artwork sized in units that do not land on a pixel, such as 5mm.
             PdfBoxGraphics2D pdfBoxGraphics2D = new PdfBoxGraphics2D(_writer, width, height);
-			/*
-			 * Create and set the fontTextDrawer to perform the font mapping.
-			 */
+            /*
+             * Create and set the fontTextDrawer to perform the font mapping.
+             */
             if (_fontTextDrawer == null) {
                 _fontTextDrawer = new PdfBoxGraphics2DFontTextDrawer() {
                     @Override
@@ -1308,16 +1308,16 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
                         PdfBoxFSFont fsFont = (PdfBoxFSFont) getSharedContext().getFontResolver()
                                 .resolveFont(getSharedContext(), spec);
                         FontDescription fontDescription = fsFont.getFontDescriptions().get(0);
-						/*
-						 * Detect the default fallback value
-						 */
+                        /*
+                         * Detect the default fallback value
+                         */
                         if (fsFont.getFontDescriptions().size() == 1) {
                             if (fontDescription.getFont().getName().equals("Times-Roman")
                                     && !(font.getFamily().equals("Times New Roman"))) {
-								/*
-								 * We did not find the font, this is the generic default fallback font.
-								 * So use the vectorized text shapes.
-								 */
+                                /*
+                                 * We did not find the font, this is the generic default fallback font.
+                                 * So use the vectorized text shapes.
+                                 */
                                 return null;
                             }
                         }
@@ -1383,13 +1383,13 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         }
 
         return
-        idMap.entrySet()
-             .stream()
-             .filter(entry -> pattern.matcher(entry.getKey()).find())
-             .map(entry -> calcPDFPagePosition(c, entry.getKey(), entry.getValue()))
-             .filter(Objects::nonNull)
-             .sorted(Comparator.comparing(PagePosition<Box>::getPageNo))
-             .collect(Collectors.toList());
+                idMap.entrySet()
+                        .stream()
+                        .filter(entry -> pattern.matcher(entry.getKey()).find())
+                        .map(entry -> calcPDFPagePosition(c, entry.getKey(), entry.getValue()))
+                        .filter(Objects::nonNull)
+                        .sorted(Comparator.comparing(PagePosition<Box>::getPageNo))
+                        .collect(Collectors.toList());
     }
 
     private PagePosition<Box> calcPDFPagePosition(CssContext c, String id, Box box) {
@@ -1416,7 +1416,7 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
     public void setBidiReorderer(BidiReorderer reorderer) {
         _reorderer = reorderer;
     }
-    
+
     @Override
     public void setPaint(Paint paint) {
         if (paint instanceof Color) {
@@ -1462,12 +1462,12 @@ public class PdfBoxFastOutputDevice extends AbstractOutputDevice implements Outp
         popState();
         clearPageState();
     }
-    
+
     @Override
     public boolean isFastRenderer() {
         return true;
     }
-    
+
     private void clearPageState() {
         _oldStroke = null;
     }
