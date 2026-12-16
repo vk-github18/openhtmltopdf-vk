@@ -15,7 +15,7 @@
  *
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
-S
+
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
 import com.openhtmltopdf.outputdevice.helper.BaseDocument;

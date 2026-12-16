@@ -109,7 +109,6 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
     }
 
     public static class Options extends AbstractGlyphLayoutProcessor.Options {
-        protected boolean useActualText = false;
         protected int defaultTextDirection = Font.LAYOUT_LEFT_TO_RIGHT;
         protected boolean useGlyphLayoutBidi = false;
         protected boolean usePlainFontWidth = false;
@@ -144,13 +143,10 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
             return usePlainFontWidth;
         }
 
+        @Override
         public Options useActualText() {
-            this.useActualText = true;
+            super.useActualText();
             return this;
-        }
-
-        public boolean getUseActualText() {
-            return this.useActualText;
         }
     }
 
