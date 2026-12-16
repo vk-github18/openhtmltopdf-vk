@@ -19,7 +19,6 @@
 
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
-import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
 import org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor;
 import org.apache.pdfbox.pdmodel.ContentStreamForGlyphLayoutInterface;
@@ -46,6 +45,7 @@ import java.util.Objects;
  * @author Volker Kunert
  */
 public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
+    protected PdfBoxGlyphLayoutFontLoaderAwt glyphLayoutFontLoaderAwt;
 
     private final boolean useActualText;
     private final boolean useGlyphLayoutBidi;
@@ -63,6 +63,8 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
         this.useGlyphLayoutBidi = options.getUseGlyphLayoutBidi();
         this.usePlainFontWidth = options.getUsePlainFontWidth();
         this.defaultTextDirection = options.getDefaultTextDirection();
+
+        glyphLayoutFontLoaderAwt.setUsePlainFontWidth(usePlainFontWidth);
     }
 
     /**
@@ -101,16 +103,16 @@ public class PdfBoxGlyphLayoutProcessorAwt extends GlyphLayoutProcessorAwt {
      * @return new PdfBoxGlyphLayoutFontLoaderAwt
      */
     @Override
-    protected GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt(
-            AbstractGlyphLayoutProcessor.Options options) {
-        return new PdfBoxGlyphLayoutFontLoaderAwt(this, (Options)options);
+    protected org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt createGlyphLayoutFontLoaderAwt() {
+        glyphLayoutFontLoaderAwt =  new PdfBoxGlyphLayoutFontLoaderAwt(this);
+        return glyphLayoutFontLoaderAwt;
     }
 
     public static class Options extends AbstractGlyphLayoutProcessor.Options {
-        private boolean useActualText = false;
-        private int defaultTextDirection = Font.LAYOUT_LEFT_TO_RIGHT;
-        private boolean useGlyphLayoutBidi = false;
-        private boolean usePlainFontWidth = false;
+        protected boolean useActualText = false;
+        protected int defaultTextDirection = Font.LAYOUT_LEFT_TO_RIGHT;
+        protected boolean useGlyphLayoutBidi = false;
+        protected boolean usePlainFontWidth = false;
 
         public Options() {
         }
