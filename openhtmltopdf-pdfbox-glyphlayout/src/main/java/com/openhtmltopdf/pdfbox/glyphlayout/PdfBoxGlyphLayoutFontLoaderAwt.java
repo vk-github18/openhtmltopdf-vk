@@ -19,6 +19,7 @@
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
+import org.apache.pdfbox.pdmodel.AbstractGlyphLayoutProcessor;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
@@ -44,13 +45,10 @@ public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
      *
      * @param glyphLayoutProcessor glyph layout processor to be used
      */
-    protected PdfBoxGlyphLayoutFontLoaderAwt(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor) {
+    protected PdfBoxGlyphLayoutFontLoaderAwt(PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor,
+                                             PdfBoxGlyphLayoutProcessorAwt.Options options) {
         this.glyphLayoutProcessor = glyphLayoutProcessor;
-    }
-
-    protected PdfBoxGlyphLayoutFontLoaderAwt setUsePlainFontWidth(boolean usePlainFontWidth) {
-        this.usePlainFontWidth = usePlainFontWidth;
-        return this;
+        this.usePlainFontWidth = options.getUsePlainFontWidth();
     }
 
     /**
