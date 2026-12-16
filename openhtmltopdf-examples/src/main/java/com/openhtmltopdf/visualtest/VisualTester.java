@@ -51,11 +51,15 @@ public class VisualTester {
         this.primaryPath = pathExpectedPrimary;
         this.outputPath = pathOutput;
     }
-    
+
+    protected PdfRendererBuilder createPdfRendererBuilder() {
+        return new PdfRendererBuilder();
+    }
+
     private byte[] runRenderer(String resourcePath, String html, BuilderConfig config) {
         ByteArrayOutputStream actual = new ByteArrayOutputStream();
         
-        PdfRendererBuilder builder = new PdfRendererBuilder();
+        PdfRendererBuilder builder = createPdfRendererBuilder();
         builder.withHtmlContent(html, VisualTester.class.getResource(this.resourcePath).toString());
         builder.toStream(actual);
         builder.testMode(true);

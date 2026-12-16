@@ -145,7 +145,7 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
     /**
      * This method is constantly changing as options are added to the builder.
      */
-    PdfBoxRenderer(
+    protected PdfBoxRenderer(
             BaseDocument doc,
             UnicodeImplementation unicode,
             PageDimensions pageSize,
@@ -437,7 +437,7 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
     }
 
     /**
-     *  Creates a PDF with setup specified by builder. On finsihing or failing, saves (if successful) and closes the PDF document.
+     *  Creates a PDF with setup specified by builder. On finishing or failing, saves (if successful) and closes the PDF document.
      */
     public void createPDF() throws IOException {
         createPdfFast(true, 0);
@@ -545,15 +545,23 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
         }
     }
 
+
+
     private PDPageContentStream initPage(
             PDDocument doc, float w, float h, int mainPageIndex, int shadowPageIndex) throws IOException {
 
         PDPage page = _pageSupplier.requestPage(doc, w, h, mainPageIndex, shadowPageIndex);
 
-        PDPageContentStream cs = new PDPageContentStream(doc, page, AppendMode.APPEND, !_testMode);
+        PDPageContentStream cs = createPDPageContentStream(doc, page, AppendMode.APPEND, !_testMode);
 
         _outputDevice.initializePage(cs, page, h);
         
+        return cs;
+    }
+
+    protected PDPageContentStream createPDPageContentStream(PDDocument document, PDPage sourcePage, AppendMode appendContent,
+                                                          boolean compress) throws IOException {
+        PDPageContentStream cs = new PDPageContentStream(document, sourcePage, appendContent, compress);
         return cs;
     }
 
@@ -665,7 +673,7 @@ public class PdfBoxRenderer implements Closeable, PageSupplier {
             PDPage shadowPdPage = 
                 _pageSupplier.requestPage(doc, shadowWidth, shadowHeight, mainPageIndex, i);
 
-            try (PDPageContentStream shadowCs = new PDPageContentStream(doc, shadowPdPage, AppendMode.APPEND, !_testMode)) {
+            try (PDPageContentStream shadowCs = createPDPageContentStream(doc, shadowPdPage, AppendMode.APPEND, !_testMode)) {
                 _outputDevice.initializePage(shadowCs, shadowPdPage, shadowHeight);
                 c.setShadowPageNumber(i);
 
