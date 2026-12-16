@@ -22,8 +22,10 @@ import java.nio.file.Paths;
 public class GlyphLayoutExampleDin91379 {
 
     public static void main(String[] args) throws Exception {
-        new GlyphLayoutExampleDin91379().run("/html/GlyphLayoutExampleDin91379.html", true);
-        new GlyphLayoutExampleDin91379().run("/html/NoGlyphLayoutExampleDin91379.html", false);
+        while (true) { //TODO Loop raus
+            new GlyphLayoutExampleDin91379().run("/html/GlyphLayoutExampleDin91379.html", true);
+            new GlyphLayoutExampleDin91379().run("/html/NoGlyphLayoutExampleDin91379.html", false);
+        }
     }
 
     public void run(String exampleHtmlPath, boolean useGlyphLayoutProcessor) throws IOException, FontFormatException {

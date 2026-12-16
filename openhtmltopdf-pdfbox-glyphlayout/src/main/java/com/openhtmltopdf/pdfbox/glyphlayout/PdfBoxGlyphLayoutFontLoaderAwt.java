@@ -22,7 +22,14 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
+import java.awt.*;
+import java.awt.font.TextAttribute;
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
 
 /**
  * Font loader for PdfBoxGlyphLayoutProcessorAwt.
@@ -39,6 +46,33 @@ public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
     protected final PdfBoxGlyphLayoutProcessorAwt glyphLayoutProcessor;
     private boolean usePlainFontWidth;
 
+    public static class FontOptions extends GlyphLayoutFontLoaderAwt.FontOptions
+    {
+
+        /**
+         * TODO make super method public
+         * @return
+         */
+        @Override
+        protected Map<TextAttribute, Object> getTextAttributes() {
+            return super.getTextAttributes();
+        }
+
+        /**
+         * TODO Add to super class
+         * @return
+         */
+        @Override
+        public String toString() {
+            Map<TextAttribute, Object> textAttributes = getTextAttributes();
+
+            return String.format("FontOptions{K%dL%d}",
+                    textAttributes.get(TextAttribute.KERNING),
+                    textAttributes.get(TextAttribute.LIGATURES));
+
+        }
+    }
+
     /**
      * Create a PdfBoxGlyphLayoutFontLoaderAwt
      *
@@ -51,6 +85,51 @@ public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
     protected PdfBoxGlyphLayoutFontLoaderAwt setUsePlainFontWidth(boolean usePlainFontWidth) {
         this.usePlainFontWidth = usePlainFontWidth;
         return this;
+    }
+
+    /**
+     * Loads the AWT font needed for layout
+     *
+     * @param pdType0Font PDFBox font
+     * @param inputStream of the font file
+     * @param fontOptions Options for font
+     * @throws IOException if font can not be loaded
+     * @throws FontFormatException if the font is bad
+     */
+    @Override
+    protected void loadAwtFont(PDType0Font pdType0Font, InputStream inputStream, GlyphLayoutFontLoaderAwt.FontOptions fontOptions)
+            throws FontFormatException, IOException
+    {
+        if (fontOptions == null)
+        {
+            fontOptions = new FontOptions();
+        }
+        if (!awtFontMap.containsKey(pdType0Font))
+        {
+            Font awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
+                    .deriveFont(((FontOptions)fontOptions).getTextAttributes());
+            awtFontMap.put(pdType0Font, awtFont);
+        }
+    }
+
+    // TODO Apache Commons LRUMap ?
+    static TreeMap<String, Font> fontCache =  new TreeMap<>();
+    static int MAX_CACHE_SIZE = 12;
+
+    protected synchronized Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
+                              String fontName, String optionsString) throws IOException, FontFormatException {
+        String key = fontName + optionsString;
+        Font awtFont = fontCache.get(key);
+        if (awtFont == null) {
+            System.out.println("Creating font for " + key);
+            awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
+                    .deriveFont(fontOptions.getTextAttributes());
+            if (fontCache.size() >= MAX_CACHE_SIZE) {
+                fontCache.remove(fontCache.firstKey());
+            }
+            fontCache.put(key, awtFont);
+        }
+        return awtFont;
     }
 
     /**
