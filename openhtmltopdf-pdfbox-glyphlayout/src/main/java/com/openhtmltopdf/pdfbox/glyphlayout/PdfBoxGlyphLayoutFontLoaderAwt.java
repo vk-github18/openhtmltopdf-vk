@@ -106,8 +106,8 @@ public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
         }
         if (!awtFontMap.containsKey(pdType0Font))
         {
-            Font awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
-                    .deriveFont(((FontOptions)fontOptions).getTextAttributes());
+            FontOptions fontOptions2 = (FontOptions) fontOptions;
+            Font awtFont = getAwtFont(inputStream, fontOptions2, pdType0Font.getName(), fontOptions2.toString());
             awtFontMap.put(pdType0Font, awtFont);
         }
     }
