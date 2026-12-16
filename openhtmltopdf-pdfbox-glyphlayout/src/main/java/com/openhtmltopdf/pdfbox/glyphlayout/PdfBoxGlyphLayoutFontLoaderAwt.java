@@ -18,18 +18,23 @@
 
 package com.openhtmltopdf.pdfbox.glyphlayout;
 
+import org.apache.fontbox.FontBoxFont;
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
 import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.font.FontCache;
+import org.apache.pdfbox.pdmodel.font.FontInfo;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
 
 import java.awt.*;
 import java.awt.font.TextAttribute;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.SoftReference;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Font loader for PdfBoxGlyphLayoutProcessorAwt.
@@ -112,22 +117,36 @@ public class PdfBoxGlyphLayoutFontLoaderAwt extends GlyphLayoutFontLoaderAwt {
         }
     }
 
-    // TODO Apache Commons LRUMap ?
-    static TreeMap<String, Font> fontCache =  new TreeMap<>();
-    static int MAX_CACHE_SIZE = 12;
+    // See PdfBox FontCache
+    private static class AwtFontCache {
+            private final Map<String, SoftReference<Font>> cache = new ConcurrentHashMap<>();
 
-    protected synchronized Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
+            /**
+             */
+            public void put(String key, Font font)
+            {
+                cache.put(key, new SoftReference<>(font));
+            }
+
+            /**
+             */
+            public Font get(String key)
+            {
+                SoftReference<Font> reference = cache.get(key);
+                return reference != null ? reference.get() : null;
+            }
+    }
+    private static AwtFontCache awtFontCache = new AwtFontCache();
+
+    protected  Font getAwtFont(InputStream inputStream, FontOptions fontOptions,
                               String fontName, String optionsString) throws IOException, FontFormatException {
         String key = fontName + optionsString;
-        Font awtFont = fontCache.get(key);
+        Font awtFont = awtFontCache.get(key);
         if (awtFont == null) {
             System.out.println("Creating font for " + key);
             awtFont = Font.createFont(Font.TRUETYPE_FONT, inputStream)
                     .deriveFont(fontOptions.getTextAttributes());
-            if (fontCache.size() >= MAX_CACHE_SIZE) {
-                fontCache.remove(fontCache.firstKey());
-            }
-            fontCache.put(key, awtFont);
+            awtFontCache.put(key, awtFont);
         }
         return awtFont;
     }
