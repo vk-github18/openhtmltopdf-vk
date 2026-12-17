@@ -1,5 +1,3 @@
-
-
 package com.openhtmltopdf.pdfbox.glyphlayout.example;
 
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;

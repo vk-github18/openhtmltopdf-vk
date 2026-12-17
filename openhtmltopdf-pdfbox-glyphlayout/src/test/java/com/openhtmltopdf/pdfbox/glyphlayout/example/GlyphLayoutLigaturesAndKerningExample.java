@@ -2,6 +2,7 @@
 
 package com.openhtmltopdf.pdfbox.glyphlayout.example;
 
+import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutFontLoaderAwt;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutProcessorAwt;
 import com.openhtmltopdf.pdfbox.glyphlayout.PdfBoxGlyphLayoutRendererBuilder;
 import com.openhtmltopdf.pdfboxout.PDFontSupplier;
@@ -51,15 +52,15 @@ class GlyphLayoutLigaturesAndKerningExample
                     "/fonts/noto/NotoSerif-Regular.ttf");
             PDType0Font notoSerifKerning = glyphLayoutProcessor.loadFont(doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
-                    new GlyphLayoutFontLoaderAwt.FontOptions().setKerningOn());
+                    new PdfBoxGlyphLayoutFontLoaderAwt.FontOptions().setKerningOn());
 
             PDType0Font notoSerifLigatures = glyphLayoutProcessor.loadFont(doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
-                    new GlyphLayoutFontLoaderAwt.FontOptions().setLigaturesOn());
+                    new PdfBoxGlyphLayoutFontLoaderAwt.FontOptions().setLigaturesOn());
 
             PDType0Font notoSerifKerningLigatures = glyphLayoutProcessor.loadFont(doc,
                     "/fonts/noto/NotoSerif-Regular.ttf",
-                    new GlyphLayoutFontLoaderAwt.FontOptions().setKerningOn().setLigaturesOn());
+                    new PdfBoxGlyphLayoutFontLoaderAwt.FontOptions().setKerningOn().setLigaturesOn());
 
             String html = GlyphLayoutExampleUtil.loadHtml(exampleHtmlPath);
 
