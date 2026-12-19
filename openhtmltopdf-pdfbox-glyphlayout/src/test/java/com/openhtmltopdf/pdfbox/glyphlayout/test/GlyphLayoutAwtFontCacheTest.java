@@ -21,15 +21,11 @@ import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutFontLoaderAwt;
 import org.apache.pdfbox.glyphlayout.awt.GlyphLayoutProcessorAwt;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.font.PDType0Font;
-
 import org.junit.Assert;
 import org.junit.Test;
 
-
-
 import java.awt.Font;
 import java.awt.FontFormatException;
-
 import java.io.IOException;
 import java.io.InputStream;
 
